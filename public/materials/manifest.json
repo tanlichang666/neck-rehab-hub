@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-12T10:40:00.000Z",
+  "projectTitle": "颈享安康 · 颈椎健康大创课题资料典籍馆",
+  "announcement": "课题组可通过专属上传后台持续发布答辩 PPT、临床量表方案、宣讲海报与后续资料，发布后全网访客自动同步可见。",
+  "items": [
+    {
+      "id": "seed-starfighter-link",
+      "title": "星际护颈战机（前置摄像头体感原版直达）",
+      "category": "video_link",
+      "description": "团队前期开发的 7 关体感护颈小游戏，支持前置摄像头人脸角度追踪与触控模拟试玩，适合轻度及日常办公间隙舒展。",
+      "uploader": "颈享安康课题组",
+      "uploadedAt": "2026-12-12T08:00:00.000Z",
+      "pinned": true,
+      "sourceType": "link",
+      "url": "https://tanlichang666.github.io/neck-starfighter/?v=3"
+    },
+    {
+      "id": "seed-ndi-clinical-note",
+      "title": "临床边界声明：麦肯基坐位序列与 NDI 分层规范",
+      "category": "clinical",
+      "description": "包含 NDI 十题原版计分公式、驾驶项不适用规则、五档功能障碍分级标准及红旗征象前置拦截机制（后续可在后台上传完整 PDF/PPT 替换或补充）。",
+      "uploader": "颈享安康课题组",
+      "uploadedAt": "2026-12-12T09:00:00.000Z",
+      "pinned": false,
+      "sourceType": "link",
+      "url": "./index.html#ndi"
+    }
+  ]
+}
