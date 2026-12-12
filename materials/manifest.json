@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-12T12:00:00.000Z",
+  "projectTitle": "广医五院康复宣教与课题资料栏目",
+  "announcement": "本栏目持续更新广州医科大学附属第五医院公众号科普推文、视频号康复教学视频，以及「颈享安康」大创课题宣讲 PPT 与研究资料。",
+  "items": [
+    {
+      "id": "seed-gy5y-office",
+      "title": "【办公位放松】久坐低头 6 小时以上？3 分钟科学打断颈椎静态负荷",
+      "category": "office_relax",
+      "channelSource": "广医五院康复医学科 · 公众号推文位（可在后台替换为真实推文链接）",
+      "targetTiers": ["none_prevent", "mild"],
+      "description": "面向日常久坐屏幕办公与学习人群，讲解屏幕高度调整、微幅颔首与定时活动间断，降低颈痛发生风险。",
+      "uploader": "颈享安康课题组",
+      "uploadedAt": "2026-12-12T10:00:00.000Z",
+      "pinned": true,
+      "sourceType": "link",
+      "url": "https://mp.weixin.qq.com/"
+    },
+    {
+      "id": "seed-gy5y-mckenzie-video",
+      "title": "【视频号宣教】麦肯基坐位训练 4 大常见误区：不是“米字操”更不是猛甩头",
+      "category": "wechat_video",
+      "channelSource": "广医五院视频号宣教位（可在后台上传 MP4 或替换视频号链接）",
+      "targetTiers": ["mild", "moderate"],
+      "description": "示范正确的坐位头部回缩（下巴水平微收）与缓慢小幅后仰动作要领，帮助受试者按临床序列安全练习。",
+      "uploader": "颈享安康课题组",
+      "uploadedAt": "2026-12-12T09:30:00.000Z",
+      "pinned": true,
+      "sourceType": "link",
+      "url": "https://channels.weixin.qq.com/"
+    },
+    {
+      "id": "seed-gy5y-redflag-guide",
+      "title": "【临床安全教育】出现哪些颈椎“红旗征象”必须立刻停止训练、优先线下就诊？",
+      "category": "wechat_article",
+      "channelSource": "广医五院康复医学科 / 骨科宣教位",
+      "targetTiers": ["moderate", "moderate_severe"],
+      "description": "详解进行性上肢麻木无力、行走踩棉花感、外伤后颈痛及中重度 NDI（≥25分）的规范线下评估路径与广医五院就诊指引。",
+      "uploader": "颈享安康课题组",
+      "uploadedAt": "2026-12-12T09:00:00.000Z",
+      "pinned": false,
+      "sourceType": "link",
+      "url": "https://mp.weixin.qq.com/"
+    },
+    {
+      "id": "seed-project-ppt",
+      "title": "「颈享安康」大创项目陈述文稿与课题宣讲资料（待后台上传最新 PPT）",
+      "category": "ppt",
+      "channelSource": "颈享安康大创课题组",
+      "targetTiers": ["all"],
+      "description": "团队可在后台（admin.html）直接拖拽上传最新答辩 PPTX、海报与研究方案 PDF，发布后本栏自动同步更新。",
+      "uploader": "颈享安康课题组",
+      "uploadedAt": "2026-12-12T08:30:00.000Z",
+      "pinned": false,
+      "sourceType": "link",
+      "url": "./index.html#ndi"
+    }
+  ]
+}
