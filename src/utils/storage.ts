@@ -1,14 +1,16 @@
 import {
   NDIAssessmentResult,
+  PatientAccount,
   TrainingSessionRecord,
   UserProfile,
 } from '../types/clinical';
 
-const STORAGE_KEYS = {
-  profile: 'mckenzie_rehab_profile_v1',
-  ndiHistory: 'mckenzie_rehab_ndi_history_v1',
-  trainingHistory: 'mckenzie_rehab_training_history_v1',
-};
+const CURRENT_ACCOUNT_KEY = 'gy5y_neck_current_account_v2';
+const ACCOUNTS_LIST_KEY = 'gy5y_neck_accounts_registry_v2';
+
+function scopedKey(accountKey: string, suffix: string): string {
+  return `gy5y_neck_user_${encodeURIComponent(accountKey)}_${suffix}_v2`;
+}
 
 export const EMPTY_PROFILE: UserProfile = {
   nickname: '',
@@ -18,6 +20,7 @@ export const EMPTY_PROFILE: UserProfile = {
   sedentaryTime: '',
   neckPainHistory: '',
   diagnosedCervical: '',
+  discomfortAreas: [],
   redFlags: {
     progressiveArmNumbness: null,
     unsteadyGait: null,
@@ -40,58 +43,146 @@ function safeWrite<T>(key: string, value: T): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Ignore quota errors
+    // ignore
   }
 }
 
-export function loadProfile(): UserProfile {
-  return { ...EMPTY_PROFILE, ...safeRead<Partial<UserProfile>>(STORAGE_KEYS.profile, {}) };
+export function generateDeidentifiedId(): string {
+  const year = new Date().getFullYear();
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `GY5Y-${year}-${rand}`;
 }
 
-export function saveProfile(profile: UserProfile): void {
-  safeWrite(STORAGE_KEYS.profile, { ...profile, updatedAt: new Date().toISOString() });
+export function loadAllAccounts(): PatientAccount[] {
+  return safeRead<PatientAccount[]>(ACCOUNTS_LIST_KEY, []);
 }
 
-export function loadNDIHistory(): NDIAssessmentResult[] {
-  return safeRead<NDIAssessmentResult[]>(STORAGE_KEYS.ndiHistory, []);
+export function loadCurrentAccount(): PatientAccount | null {
+  return safeRead<PatientAccount | null>(CURRENT_ACCOUNT_KEY, null);
 }
 
-export function appendNDIResult(result: NDIAssessmentResult): NDIAssessmentResult[] {
-  const list = [result, ...loadNDIHistory()].slice(0, 50);
-  safeWrite(STORAGE_KEYS.ndiHistory, list);
-  return list;
+export function loginOrCreateAccount(
+  accountKeyInput: string,
+  displayNameInput: string,
+  consentAccepted: boolean
+): PatientAccount {
+  const normalizedKey = accountKeyInput.trim().toLowerCase() || `guest_${Date.now()}`;
+  const accounts = loadAllAccounts();
+  const existing = accounts.find((a) => a.accountKey === normalizedKey);
+  const now = new Date().toISOString();
+
+  if (existing) {
+    const updated: PatientAccount = {
+      ...existing,
+      displayName: displayNameInput.trim() || existing.displayName,
+      consentAccepted: existing.consentAccepted || consentAccepted,
+      consentTimestamp: existing.consentTimestamp || now,
+      lastLoginAt: now,
+    };
+    const nextList = [updated, ...accounts.filter((a) => a.accountKey !== normalizedKey)];
+    safeWrite(ACCOUNTS_LIST_KEY, nextList);
+    safeWrite(CURRENT_ACCOUNT_KEY, updated);
+    return updated;
+  }
+
+  const created: PatientAccount = {
+    participantId: generateDeidentifiedId(),
+    accountKey: normalizedKey,
+    displayName: displayNameInput.trim() || accountKeyInput.trim() || '颈椎养护用户',
+    consentAccepted,
+    consentTimestamp: now,
+    createdAt: now,
+    lastLoginAt: now,
+  };
+  safeWrite(ACCOUNTS_LIST_KEY, [created, ...accounts].slice(0, 30));
+  safeWrite(CURRENT_ACCOUNT_KEY, created);
+  return created;
 }
 
-export function loadTrainingHistory(): TrainingSessionRecord[] {
-  return safeRead<TrainingSessionRecord[]>(STORAGE_KEYS.trainingHistory, []);
-}
-
-export function appendTrainingSession(record: TrainingSessionRecord): TrainingSessionRecord[] {
-  const list = [record, ...loadTrainingHistory()].slice(0, 100);
-  safeWrite(STORAGE_KEYS.trainingHistory, list);
-  return list;
-}
-
-export function clearAllLocalData(): void {
+export function logoutAccount(): void {
   try {
-    localStorage.removeItem(STORAGE_KEYS.profile);
-    localStorage.removeItem(STORAGE_KEYS.ndiHistory);
-    localStorage.removeItem(STORAGE_KEYS.trainingHistory);
+    localStorage.removeItem(CURRENT_ACCOUNT_KEY);
   } catch {
-    // Ignore
+    // ignore
+  }
+}
+
+export function loadProfile(accountKey: string): UserProfile {
+  const saved = safeRead<Partial<UserProfile>>(scopedKey(accountKey, 'profile'), {});
+  return {
+    ...EMPTY_PROFILE,
+    ...saved,
+    discomfortAreas: Array.isArray(saved.discomfortAreas) ? saved.discomfortAreas : [],
+    redFlags: { ...EMPTY_PROFILE.redFlags, ...(saved.redFlags || {}) },
+  };
+}
+
+export function saveProfile(accountKey: string, profile: UserProfile): void {
+  safeWrite(scopedKey(accountKey, 'profile'), {
+    ...profile,
+    updatedAt: new Date().toISOString(),
+  });
+}
+
+export function loadNDIHistory(accountKey: string): NDIAssessmentResult[] {
+  return safeRead<NDIAssessmentResult[]>(scopedKey(accountKey, 'ndi'), []);
+}
+
+export function appendNDIResult(
+  accountKey: string,
+  result: NDIAssessmentResult
+): NDIAssessmentResult[] {
+  const list = [result, ...loadNDIHistory(accountKey)].slice(0, 50);
+  safeWrite(scopedKey(accountKey, 'ndi'), list);
+  return list;
+}
+
+export function loadTrainingHistory(accountKey: string): TrainingSessionRecord[] {
+  return safeRead<TrainingSessionRecord[]>(scopedKey(accountKey, 'training'), []);
+}
+
+export function appendTrainingSession(
+  accountKey: string,
+  record: TrainingSessionRecord
+): TrainingSessionRecord[] {
+  const list = [record, ...loadTrainingHistory(accountKey)].slice(0, 120);
+  safeWrite(scopedKey(accountKey, 'training'), list);
+  return list;
+}
+
+export function clearUserLocalData(accountKey: string): void {
+  try {
+    localStorage.removeItem(scopedKey(accountKey, 'profile'));
+    localStorage.removeItem(scopedKey(accountKey, 'ndi'));
+    localStorage.removeItem(scopedKey(accountKey, 'training'));
+  } catch {
+    // ignore
   }
 }
 
 export function exportResearchDataJSON(
+  account: PatientAccount,
   profile: UserProfile,
   ndiHistory: NDIAssessmentResult[],
   trainingHistory: TrainingSessionRecord[]
 ): void {
   const payload = {
     exportedAt: new Date().toISOString(),
-    app: '颈愈 · 麦肯基颈椎康复引导与NDI评估',
-    profile,
-    ndiHistory,
+    project: '颈享安康 · 颈椎分层自我管理与长期随访研究数据（去标识化）',
+    participantId: account.participantId,
+    consentAccepted: account.consentAccepted,
+    consentTimestamp: account.consentTimestamp,
+    profile: {
+      ageGroup: profile.ageGroup,
+      gender: profile.gender,
+      screenTime: profile.screenTime,
+      sedentaryTime: profile.sedentaryTime,
+      neckPainHistory: profile.neckPainHistory,
+      diagnosedCervical: profile.diagnosedCervical,
+      discomfortAreas: profile.discomfortAreas,
+      redFlags: profile.redFlags,
+    },
+    ndiLongitudinalHistory: ndiHistory,
     trainingHistory,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -100,7 +191,7 @@ export function exportResearchDataJSON(
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `neck-rehab-records-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `neck-followup-${account.participantId}-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

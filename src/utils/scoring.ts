@@ -1,4 +1,5 @@
 import {
+  FollowUpStage,
   NDIAnswerValue,
   NDIAssessmentResult,
   NDIDisabilityLevel,
@@ -17,21 +18,22 @@ export function hasAnyRedFlag(profile: UserProfile): boolean {
 export function deriveUserTags(profile: UserProfile): string[] {
   const tags: string[] = [];
   if (profile.sedentaryTime === '≥6小时' || profile.sedentaryTime === '4—6小时') {
-    tags.push(`久坐${profile.sedentaryTime} · 建议定时工位间断`);
+    tags.push(`久坐${profile.sedentaryTime} · 高危办公久坐人群`);
   }
   if (profile.screenTime === '≥6小时' || profile.screenTime === '4—6小时') {
-    tags.push(`用屏${profile.screenTime} · 建议屏幕抬高平视`);
+    tags.push(`日均用屏${profile.screenTime} · 建议屏幕抬高平视`);
+  }
+  if (profile.discomfortAreas && profile.discomfortAreas.length > 0) {
+    tags.push(`主诉关注：${profile.discomfortAreas.slice(0, 2).join('、')}`);
   }
   if (profile.neckPainHistory === '经常' || profile.neckPainHistory === '持续') {
-    tags.push(`既往${profile.neckPainHistory}颈痛 · 关注规律记录`);
-  } else if (profile.neckPainHistory === '偶尔') {
-    tags.push('偶尔颈部不适 · 适合预防养护');
+    tags.push(`既往${profile.neckPainHistory}颈痛 · 建议定期随访`);
   }
   if (profile.diagnosedCervical === '是') {
-    tags.push('既往颈椎相关诊断 · 请遵医嘱温和训练');
+    tags.push('既往颈椎相关病史 · 遵医嘱温和自我管理');
   }
   if (tags.length === 0) {
-    tags.push('日常颈椎养护与姿势觉察');
+    tags.push('日常颈椎预防保健与姿态觉察');
   }
   return tags;
 }
@@ -39,140 +41,139 @@ export function deriveUserTags(profile: UserProfile): string[] {
 export interface NDILevelGuidance {
   level: NDIDisabilityLevel;
   label: string;
-  rangeLabel: string;
+  scoreRangeLabel: string;
+  pctRangeLabel: string;
   badgeColor: string;
   accentHex: string;
   oneLineExplanation: string;
   canStartDailyGame: boolean;
   canStartMcKenzie: boolean;
-  recommendedPrimary: 'daily' | 'mckenzie' | 'clinic';
+  recommendedPrimary: 'starfighter' | 'mckenzie' | 'clinic';
   primaryDirection: string;
   mckenzieAdvice: string;
+  starfighterAdvice: string;
   doNotList: string[];
   reassessmentPlan: string;
   reassessDays: number;
+  recommendedPromoSummary: string;
 }
 
+/**
+ * 统一使用“自我管理分层建议”口径，不做临床诊断、不承诺疗效（紧扣项目陈述稿）
+ */
 export const NDI_LEVEL_GUIDANCE: Record<NDIDisabilityLevel, NDILevelGuidance> = {
+  none_prevent: {
+    level: 'none_prevent',
+    label: '无残疾 · 预防为主',
+    scoreRangeLabel: '0—4 分',
+    pctRangeLabel: '0%—8%',
+    badgeColor: 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]',
+    accentHex: '#0284C7',
+    oneLineExplanation:
+      '【自我管理分层建议】您目前的颈部功能状态保持良好，建议以“低门槛打断久坐、日常温和预防”为主，防止长期低头诱发慢性劳损。',
+    canStartDailyGame: true,
+    canStartMcKenzie: true,
+    recommendedPrimary: 'starfighter',
+    primaryDirection:
+      '首选「星际护颈战机」日常颈椎活动游戏，建议每天久坐间隙 1—2 次、每次 1—3 分钟，轻松打断长时间屏幕凝视。',
+    starfighterAdvice: '核心推荐 · 60 秒内即可获得即时活动反馈，轻松养成护颈微习惯。',
+    mckenzieAdvice: '预防可选 · 每周 1—2 次坐位麦肯基基础序列，强化正确坐姿轴线觉察。',
+    doNotList: [
+      '不要长时间连续低头超过 1 小时不间断',
+      '不要进行大幅度快速甩头或剧烈转圈“米字操”',
+    ],
+    reassessmentPlan: '建议 1 个月、3 个月、6 个月定期复评 NDI，追踪长期预防效果。',
+    reassessDays: 30,
+    recommendedPromoSummary: '为您优先匹配广医五院「办公位放松」与「颈痛预防教育」科普内容。',
+  },
   mild: {
     level: 'mild',
     label: '轻度功能障碍',
-    rangeLabel: '0%—20%',
-    badgeColor: 'bg-[#E5F2EC] text-[#1E5B45] border-[#BBDAC9]',
-    accentHex: '#2C6E58',
+    scoreRangeLabel: '5—14 分',
+    pctRangeLabel: '10%—28%',
+    badgeColor: 'bg-[#DCFCE7] text-[#15803D] border-[#86EFAC]',
+    accentHex: '#16A34A',
     oneLineExplanation:
-      '您的颈部功能总体保持得不错，但已经有一些颈痛相关的困扰，适合通过日常小游戏和习惯调整来预防加重。',
+      '【自我管理分层建议】您已出现轻度颈部不适困扰，非常适合通过“日常活动游戏打断久坐 + 规律麦肯基预防序列”进行自我管理。',
     canStartDailyGame: true,
     canStartMcKenzie: true,
-    recommendedPrimary: 'daily',
+    recommendedPrimary: 'starfighter',
     primaryDirection:
-      '以「日常颈椎活动游戏」为主，每天 2—3 次，每次 1—3 分钟，重点在久坐间隙打断低头状态与各方向温和活动。',
-    mckenzieAdvice: '麦肯基训练模块为可选，每周 2—3 次，作为预防性临床序列练习。',
+      '主推「星际护颈战机」日常颈椎活动游戏（每天 2—3 次，每次 1—3 分钟），配合「麦肯基坐位序列训练」（每周 2—3 次）巩固颈椎深层稳定。',
+    starfighterAdvice: '主要推荐 · 建议放在上午与下午久坐间隙使用，缓解颈后发紧。',
+    mckenzieAdvice: '推荐搭配 · 每周 2—3 次按顺序完成头部回缩与温和伸展，保持无痛小幅度。',
     doNotList: [
-      '不要在长时间低头后突然快速甩头',
-      '不要追求大幅度、快速转圈的“米字操”',
+      '不要在久坐低头后突然猛力甩头或追求极限后仰角度',
+      '若活动中出现头晕或疼痛加剧，请立即停止并休息',
     ],
-    reassessmentPlan: '建议 4 周后复评 NDI，观察日常困扰变化。',
-    reassessDays: 28,
+    reassessmentPlan: '建议第 1 个月（4 周）、第 3 个月及第 6 个月进行 NDI 长期随访复评，根据评分动态调整方案。',
+    reassessDays: 30,
+    recommendedPromoSummary: '为您优先匹配广医五院「办公位放松」与「颈痛教育」宣教推文及视频。',
   },
   moderate: {
     level: 'moderate',
     label: '中度功能障碍',
-    rangeLabel: '21%—40%',
-    badgeColor: 'bg-[#FDF3E5] text-[#9A5B1A] border-[#F0D3AE]',
-    accentHex: '#C98643',
+    scoreRangeLabel: '15—24 分',
+    pctRangeLabel: '30%—48%',
+    badgeColor: 'bg-[#FFEDD5] text-[#C2410C] border-[#FDBA74]',
+    accentHex: '#EA580C',
     oneLineExplanation:
-      '颈痛已经对您的部分日常活动产生了影响，建议在日常活动之外，规律进行麦肯基训练，并关注姿势和久坐间断。',
+      '【自我管理分层建议】颈部不适已对您的部分日常工作或睡眠造成影响，建议以“结构化麦肯基坐位序列训练”为核心，严格按临床顺序慢速无痛打卡。',
     canStartDailyGame: true,
     canStartMcKenzie: true,
     recommendedPrimary: 'mckenzie',
     primaryDirection:
-      '「日常活动游戏 + 麦肯基训练游戏」双轨配合：麦肯基建议每周至少 3 天、每天 10 分钟左右按序列完成；日常活动游戏用于久坐间隙，每天 2—3 次。',
-    mckenzieAdvice: '麦肯基模块为核心推荐，请严格遵循“回缩→伸展→中立放松→旋转”顺序，慢速无痛完成。',
+      '核心推荐「麦肯基坐位临床序列」（每周至少 3 天、每日约 10 分钟，严格遵循回缩→伸展→中立放松→旋转顺序）；「星际护颈战机」调至温和档作为工位间断辅助。',
+    mckenzieAdvice: '核心主推方案 · 坚持“慢、小幅度、无痛、不屏气”，每次记录 VAS 疼痛自评。',
+    starfighterAdvice: '温和辅助 · 请在游戏设置中选择“温和幅度”，避免幅度过大或节奏过快。',
     doNotList: [
-      '切勿自行加大麦肯基动作幅度或加快节拍速度',
-      '若训练中疼痛明显加重、出现头晕或手麻，立即停止并勿强行继续',
+      '切勿为了打卡加快麦肯基节拍或自行加大颈部拉伸幅度',
+      '若疼痛持续加重、出现手臂发麻或头晕，立即停止训练并转线下评估',
     ],
-    reassessmentPlan: '建议 2—4 周复评 NDI；若连续 4 周无明显改善，建议前往线下康复科进一步评估。',
-    reassessDays: 21,
+    reassessmentPlan: '建议 1 个月（4 周）复评 NDI，并在第 2/3/6 个月持续随访；若 4 周无改善或评分上升，请前往广医五院康复科评估。',
+    reassessDays: 28,
+    recommendedPromoSummary: '为您优先匹配广医五院「麦肯基误区纠正」与「康复训练规范」宣教视频。',
   },
-  severe: {
-    level: 'severe',
-    label: '重度功能障碍',
-    rangeLabel: '41%—60%',
-    badgeColor: 'bg-[#FCEEEC] text-[#9E322D] border-[#F0C6C1]',
-    accentHex: '#B83B3B',
+  moderate_severe: {
+    level: 'moderate_severe',
+    label: '中重度功能障碍',
+    scoreRangeLabel: '25 分及以上',
+    pctRangeLabel: '≥50%',
+    badgeColor: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FCA5A5]',
+    accentHex: '#DC2626',
     oneLineExplanation:
-      '颈痛对您的日常生活影响较明显，小程序训练不能替代临床评估，建议优先线下就诊，再决定是否适合自我训练。',
+      '【自我管理分层建议】您的评估结果提示颈部不适对日常生活影响较明显，线上游戏干预不能替代线下临床诊疗，系统已为您暂停自主游戏训练，建议优先线下就诊。',
     canStartDailyGame: false,
     canStartMcKenzie: false,
     recommendedPrimary: 'clinic',
     primaryDirection:
-      '暂不启动自主训练游戏。请优先预约康复医学科或骨科门诊，由医生或物理治疗师面对面明确颈痛原因与安全运动处方。',
-    mckenzieAdvice: '当前阶段暂不开放自主麦肯基训练，待线下评估确认适用后再开展。',
+      '不启动游戏干预。请优先前往广州医科大学附属第五医院康复医学科 / 骨科（或当地正规医院专科）接受面对面评估与治疗方案制定。',
+    mckenzieAdvice: '当前分级已触发安全边界锁定，待线下康复治疗师评估确认后再行决定是否居家练习。',
+    starfighterAdvice: '当前分级已安全锁定，请勿自行开展大幅度颈部体感或拉伸活动。',
     doNotList: [
-      '不要自行尝试高强度颈部牵拉、按摩扳颈或大幅度颈椎操',
-      '不要在明显疼痛状态下勉强打卡训练',
+      '严禁自行暴力牵拉、大力按摩扳颈或尝试高强度颈椎操',
+      '如伴随上肢麻木无力加重、行走不稳或剧烈疼痛，请尽快线下就医',
     ],
-    reassessmentPlan: '建议尽快线下就诊，在医生指导下治疗后可按医嘱定期复评 NDI。',
+    reassessmentPlan: '请优先尽快线下就诊；经专科治疗症状稳定后，可按医嘱在第 1/3/6 个月随访复评 NDI。',
     reassessDays: 14,
-  },
-  crippling: {
-    level: 'crippling',
-    label: '极重度功能障碍',
-    rangeLabel: '61%—80%',
-    badgeColor: 'bg-[#FAE6E6] text-[#8E2323] border-[#EAB5B5]',
-    accentHex: '#A12727',
-    oneLineExplanation:
-      '颈痛对您的日常生活影响非常显著，小程序训练不能替代临床评估，请尽快前往线下康复科或骨科就诊。',
-    canStartDailyGame: false,
-    canStartMcKenzie: false,
-    recommendedPrimary: 'clinic',
-    primaryDirection:
-      '不启动游戏训练。请优先线下就医进行体格检查与必要的影像学评估，避免居家自行试探性活动造成症状加重。',
-    mckenzieAdvice: '当前分级为极重度功能障碍，系统已自动锁定训练模块以保护颈椎安全。',
-    doNotList: [
-      '切勿自行拉伸、快速转颈或进行未获治疗师许可的居家训练',
-      '若伴随上肢麻木、无力或走路不稳，请及时前往急诊或专科门诊',
-    ],
-    reassessmentPlan: '请优先尽快线下就诊，经临床干预稳定后再由医生评估复测时间。',
-    reassessDays: 14,
-  },
-  complete: {
-    level: 'complete',
-    label: '完全功能障碍',
-    rangeLabel: '81%—100%',
-    badgeColor: 'bg-[#F8E1E4] text-[#7D1D2B] border-[#E4ABB3]',
-    accentHex: '#8C1D2C',
-    oneLineExplanation:
-      '您的评分提示颈部功能受影响非常明显，建议尽快到康复科或骨科进行详细评估，以排除其他情况。',
-    canStartDailyGame: false,
-    canStartMcKenzie: false,
-    recommendedPrimary: 'clinic',
-    primaryDirection:
-      '不启动游戏训练。请尽快前往医院康复医学科或骨科接受全面评估，以明确症状来源并制定规范医疗方案。',
-    mckenzieAdvice: '系统已暂停自主训练入口，优先保障您的临床安全与规范诊疗。',
-    doNotList: [
-      '严禁自行进行颈部扳动、大幅旋转或任何可能加重症状的动作',
-      '如存在持续剧痛、夜间痛醒或神经症状，请立即线下就医',
-    ],
-    reassessmentPlan: '请尽快到康复科或骨科详细评估，遵医嘱安排后续随访。',
-    reassessDays: 7,
+    recommendedPromoSummary: '为您优先呈现广医五院康复医学科/骨科线下就诊指引与安全科普推文。',
   },
 };
 
-export function classifyNDILevel(percentage: number): NDIDisabilityLevel {
-  if (percentage <= 20) return 'mild';
-  if (percentage <= 40) return 'moderate';
-  if (percentage <= 60) return 'severe';
-  if (percentage <= 80) return 'crippling';
-  return 'complete';
+export function classifyNDILevelByEquiv50(equivScore50: number): NDIDisabilityLevel {
+  if (equivScore50 <= 4) return 'none_prevent';
+  if (equivScore50 <= 14) return 'mild';
+  if (equivScore50 <= 24) return 'moderate';
+  return 'moderate_severe';
 }
 
 export function evaluateNDI(
   answers: Record<number, NDIAnswerValue>,
-  profile: UserProfile
-): { valid: true; result: NDIAssessmentResult } | { valid: false; answeredCount: number; message: string } {
+  profile: UserProfile,
+  followUpStage: FollowUpStage = 'baseline'
+):
+  | { valid: true; result: NDIAssessmentResult }
+  | { valid: false; answeredCount: number; message: string } {
   let rawScore = 0;
   let answeredCount = 0;
   const skippedItems: { id: number; shortTitle: string; reason: 'na' | 'skipped' }[] = [];
@@ -199,7 +200,8 @@ export function evaluateNDI(
 
   const maxPossibleScore = answeredCount * 5;
   const percentage = Math.round((rawScore / maxPossibleScore) * 1000) / 10;
-  const level = classifyNDILevel(percentage);
+  const equivalentScore50 = Math.round((rawScore / maxPossibleScore) * 500) / 10;
+  const level = classifyNDILevelByEquiv50(equivalentScore50);
   const guidance = NDI_LEVEL_GUIDANCE[level];
 
   return {
@@ -207,17 +209,82 @@ export function evaluateNDI(
     result: {
       id: `ndi_${Date.now()}`,
       timestamp: new Date().toISOString(),
+      followUpStage,
       answers: { ...answers },
       rawScore,
       answeredCount,
       maxPossibleScore,
+      equivalentScore50,
       percentage,
       level,
       levelLabel: guidance.label,
-      rangeLabel: guidance.rangeLabel,
+      rangeLabel: `${guidance.scoreRangeLabel} (${guidance.pctRangeLabel})`,
       skippedItems,
       userTags: deriveUserTags(profile),
+      discomfortAreas: [...(profile.discomfortAreas || [])],
     },
+  };
+}
+
+export interface LongitudinalComparison {
+  status: 'improved' | 'stable' | 'worsened' | 'first';
+  deltaScore50: number;
+  deltaPct: number;
+  headline: string;
+  adjustmentAdvice: string;
+}
+
+/**
+ * 对比本次随访与基线/上一次 NDI，给出“是否需要重新调整康复训练方案”的临床提示
+ */
+export function analyzeLongitudinalProgress(
+  historyNewestFirst: NDIAssessmentResult[]
+): LongitudinalComparison {
+  if (historyNewestFirst.length < 2) {
+    return {
+      status: 'first',
+      deltaScore50: 0,
+      deltaPct: 0,
+      headline: '已建立个人基线档案',
+      adjustmentAdvice:
+        '请按当前自我管理分层方案规律执行，建议在 1 个月、3 个月、6 个月定期复评，系统将自动绘制改善曲线并提示是否需要调整方案。',
+    };
+  }
+
+  const latest = historyNewestFirst[0];
+  const baseline = historyNewestFirst[historyNewestFirst.length - 1];
+  const deltaScore50 = Math.round((latest.equivalentScore50 - baseline.equivalentScore50) * 10) / 10;
+  const deltaPct = Math.round((latest.percentage - baseline.percentage) * 10) / 10;
+
+  if (latest.level === 'moderate_severe' || deltaScore50 >= 5) {
+    return {
+      status: 'worsened',
+      deltaScore50,
+      deltaPct,
+      headline: `复评提示症状波动/加重（较基线 +${deltaScore50} 分）`,
+      adjustmentAdvice:
+        '建议暂停当前高负荷练习，重新审视久坐习惯与动作规范，并尽快预约广医五院康复医学科/骨科线下评估以调整个体化康复方案。',
+    };
+  }
+
+  if (deltaScore50 <= -4) {
+    return {
+      status: 'improved',
+      deltaScore50,
+      deltaPct,
+      headline: `颈部功能明显改善（较基线下降 ${Math.abs(deltaScore50)} 分）`,
+      adjustmentAdvice:
+        '当前自我管理方案效果积极！若已从“中度”降为“轻度/预防”，可逐步过渡为日常星际战机微活动 + 每周 2 次麦肯基巩固预防。',
+    };
+  }
+
+  return {
+    status: 'stable',
+    deltaScore50,
+    deltaPct,
+    headline: `颈部功能状态总体稳定（较基线变化 ${deltaScore50 > 0 ? `+${deltaScore50}` : deltaScore50} 分）`,
+    adjustmentAdvice:
+      '建议继续保持每周规律打卡与工位久坐间断；若连续 4—8 周评分无进一步下降，可结合广医五院宣教视频复核麦肯基动作细节或咨询康复治疗师微调方案。',
   };
 }
 
@@ -230,27 +297,27 @@ export function describeVAS(score: number): {
     return {
       label: '无痛 (0分)',
       vrsText: '颈部放松舒适，无明显疼痛感。',
-      colorClass: 'text-[#2C6E58] bg-[#E8F3EE] border-[#C1DFD0]',
+      colorClass: 'text-[#0369A1] bg-[#E0F2FE] border-[#7DD3FC]',
     };
   }
   if (score <= 3) {
     return {
       label: `轻度疼痛 (${score}分)`,
       vrsText: 'VRS参考：有疼痛但可忍受，生活正常，睡眠无干扰。',
-      colorClass: 'text-[#3A7249] bg-[#EEF6EC] border-[#C9E2C4]',
+      colorClass: 'text-[#15803D] bg-[#DCFCE7] border-[#86EFAC]',
     };
   }
   if (score <= 6) {
     return {
       label: `中度疼痛 (${score}分)`,
       vrsText: 'VRS参考：疼痛较明显，可能干扰专注或睡眠，请留意休息与评估。',
-      colorClass: 'text-[#9A5B1A] bg-[#FDF3E5] border-[#F0D3AE]',
+      colorClass: 'text-[#C2410C] bg-[#FFEDD5] border-[#FDBA74]',
     };
   }
   return {
     label: `重度疼痛 (${score}分)`,
     vrsText: 'VRS参考：疼痛剧烈难以忍受或明显影响睡眠，建议停止训练并线下就诊。',
-    colorClass: 'text-[#A12727] bg-[#FCEEEC] border-[#EEBFC0]',
+    colorClass: 'text-[#B91C1C] bg-[#FEE2E2] border-[#FCA5A5]',
   };
 }
 

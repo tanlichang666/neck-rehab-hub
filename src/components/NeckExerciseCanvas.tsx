@@ -50,7 +50,7 @@ export const NeckExerciseCanvas: React.FC<NeckExerciseCanvasProps> = ({
   const lateralAngle = nodeId === 'lateral_flexion' ? 20 * clampedBi : 0;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#DCE6E0] bg-gradient-to-b from-[#F5FAF7] via-[#FAF9F5] to-[#F1F6F3] p-3 sm:p-4">
+    <div className="relative overflow-hidden rounded-2xl border border-[#BAE6FD] bg-gradient-to-b from-[#F0F9FF] via-[#FAFDFE] to-[#FFF7EE] p-3 sm:p-4">
       {/* Top Status Badges */}
       <div className="flex items-center justify-between gap-2 mb-1">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-[#DCE5DF] px-2.5 py-0.5 text-[11px] font-semibold text-[#285E4B]">
@@ -74,16 +74,16 @@ export const NeckExerciseCanvas: React.FC<NeckExerciseCanvasProps> = ({
       >
         <defs>
           <radialGradient id="calmHalo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#2C6E58" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#2C6E58" stopOpacity="0" />
+            <stop offset="0%" stopColor="#0284C7" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#0284C7" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="holdHalo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#C98643" stopOpacity="0.26" />
-            <stop offset="100%" stopColor="#C98643" stopOpacity="0" />
+            <stop offset="0%" stopColor="#F97316" stopOpacity="0.26" />
+            <stop offset="100%" stopColor="#F97316" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="torsoGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#3B846B" />
-            <stop offset="100%" stopColor="#275D4B" />
+            <stop offset="0%" stopColor="#0EA5E9" />
+            <stop offset="100%" stopColor="#0369A1" />
           </linearGradient>
           <linearGradient id="skinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#F8E7D6" />

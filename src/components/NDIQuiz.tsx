@@ -13,17 +13,25 @@ import {
   NDI_MIN_REQUIRED_QUESTIONS,
   NDI_QUESTIONS,
 } from '../data/ndiScale';
-import { NDIAnswerValue, NDIAssessmentResult, UserProfile } from '../types/clinical';
+import {
+  FOLLOW_UP_STAGE_META,
+  FollowUpStage,
+  NDIAnswerValue,
+  NDIAssessmentResult,
+  UserProfile,
+} from '../types/clinical';
 import { evaluateNDI } from '../utils/scoring';
 
 interface NDIQuizProps {
   profile: UserProfile;
+  followUpStage: FollowUpStage;
   onBackToIntake: () => void;
   onComplete: (result: NDIAssessmentResult) => void;
 }
 
 export const NDIQuiz: React.FC<NDIQuizProps> = ({
   profile,
+  followUpStage,
   onBackToIntake,
   onComplete,
 }) => {
@@ -33,6 +41,7 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
 
   const currentQ = NDI_QUESTIONS[currentIdx];
   const currentAnswer = answers[currentQ.id] ?? null;
+  const stageMeta = FOLLOW_UP_STAGE_META[followUpStage];
 
   const stats = useMemo(() => {
     let answered = 0;
@@ -71,14 +80,11 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
   };
 
   const handleConfirmSubmit = () => {
-    const evalOutcome = evaluateNDI(answers, profile);
-    if (!evalOutcome.valid) {
-      return;
-    }
+    const evalOutcome = evaluateNDI(answers, profile, followUpStage);
+    if (!evalOutcome.valid) return;
     onComplete(evalOutcome.result);
   };
 
-  // Pre-submit confirmation summary screen
   if (showReview) {
     const enoughAnswers = stats.answered >= NDI_MIN_REQUIRED_QUESTIONS;
     const skippedSummaryText =
@@ -89,57 +95,54 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
             .join('、');
 
     return (
-      <div className="space-y-5 pb-10">
+      <div className="space-y-5 pb-6">
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={() => setShowReview(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium text-[#4E5E58] hover:bg-white/80 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-semibold text-[#3C5B7C] hover:bg-[#E4F3FC] cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>返回修改题目</span>
           </button>
-          <span className="rounded-full bg-[#E9F3EE] px-3 py-1 text-xs font-semibold text-[#235D49]">
-            提交前核对
+          <span className="rounded-full bg-[#E0F2FE] px-3 py-1 text-xs font-bold text-[#0369A1]">
+            {stageMeta.shortLabel} · 提交前核对
           </span>
         </div>
 
-        <section className="rounded-3xl border border-[#E4E0D8] bg-white/95 p-6 sm:p-8 shadow-[0_10px_30px_rgba(31,41,38,0.05)] space-y-5">
+        <section className="rounded-2xl border-2 border-[#B9DCF2] bg-white p-6 space-y-5">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EDF5F1] text-[#2C6E58]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E0F2FE] text-[#0284C7]">
               <ClipboardList className="h-5.5 w-5.5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-[#1A2622]">确认提交 NDI 评估问卷</h1>
-              <p className="mt-1 text-sm text-[#4F5D58]">
-                已完成 <strong className="text-[#1F2926] tabular-nums">{stats.answered}/10</strong> 题
+              <h2 className="text-xl font-extrabold text-[#153152]">确认提交 {stageMeta.label}</h2>
+              <p className="mt-1 text-sm text-[#4F6882]">
+                已完成 <strong className="text-[#153152] tabular-nums">{stats.answered}/10</strong> 题
                 {stats.skipped.length > 0 ? `，${skippedSummaryText}` : '，无缺失项'}。
               </p>
             </div>
           </div>
 
           {!enoughAnswers ? (
-            <div className="rounded-2xl border border-[#EABABA] bg-[#FDF2F2] p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#A12727]">
+            <div className="rounded-2xl border border-[#FCA5A5] bg-[#FEF2F2] p-4 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#B91C1C]">
                 <AlertCircle className="h-4.5 w-4.5 shrink-0" />
                 <span>请完成至少 8 题以获得更准确的评估</span>
               </div>
-              <p className="text-xs text-[#6F4343] leading-relaxed">
+              <p className="text-xs text-[#7F1D1D]">
                 当前仅完成 {stats.answered} 题，低于临床量表最低有效题数（8 题），系统暂不输出分层结果。请点击下方未作答题目补充选择：
               </p>
             </div>
           ) : (
-            <div className="rounded-2xl border border-[#CDE1D6] bg-[#F3F9F6] p-4 text-xs sm:text-sm text-[#2A5948] leading-relaxed">
-              <div className="font-semibold">计分方式透明说明</div>
+            <div className="rounded-2xl border border-[#BAE6FD] bg-[#F2FAFF] p-4 text-xs sm:text-sm text-[#075985] leading-relaxed">
+              <div className="font-bold">量表计分规则说明</div>
               <p className="mt-1">
-                NDI 颈椎功能受损指数 = 总分 ÷（实际完成项目数 {stats.answered} × 5）× 100%。
-                {stats.skipped.some((s) => s.id === 9 && s.reason === 'na') &&
-                  ' 驾驶题已标记为“不适用”，按量表规则从分母中扣除，不影响评估效度。'}
+                按实际完成项目数（{stats.answered} 题，满分 {stats.answered * 5} 分）计算颈椎功能受损指数（%），并等比换算为 0—50 分标准分用于「自我管理分层建议」。
               </p>
             </div>
           )}
 
-          {/* Question Status Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             {NDI_QUESTIONS.map((q, i) => {
               const val = answers[q.id];
@@ -155,21 +158,21 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
                   }}
                   className={`rounded-xl border p-2.5 text-left transition cursor-pointer ${
                     isAnswered
-                      ? 'border-[#C6DED1] bg-[#F5FAF7] hover:border-[#2C6E58]'
+                      ? 'border-[#7DD3FC] bg-[#F0F9FF] hover:border-[#0284C7]'
                       : isNA
-                        ? 'border-[#E6DAC8] bg-[#FCF9F3] hover:border-[#C98643]'
-                        : 'border-[#E8C5C5] bg-[#FEF6F6] hover:border-[#B83B3B]'
+                        ? 'border-[#FDBA74] bg-[#FFF7ED] hover:border-[#EA580C]'
+                        : 'border-[#FCA5A5] bg-[#FEF2F2] hover:border-[#DC2626]'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-[#45544E]">第{q.id}题</span>
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span className="text-[#3C5875]">第{q.id}题</span>
                     {isAnswered ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#2C6E58]" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#0284C7]" />
                     ) : (
-                      <span className="text-[11px] text-[#9A6024]">{isNA ? '不适用' : '未填'}</span>
+                      <span className="text-[11px] text-[#C2410C]">{isNA ? '不适用' : '未填'}</span>
                     )}
                   </div>
-                  <div className="mt-1 text-xs font-medium text-[#1F2926] truncate">{q.shortTitle}</div>
+                  <div className="mt-1 text-xs font-semibold text-[#153152] truncate">{q.shortTitle}</div>
                 </button>
               );
             })}
@@ -179,21 +182,21 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
             <button
               type="button"
               onClick={() => setShowReview(false)}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[#DAD5CB] bg-white px-5 py-3.5 text-sm font-semibold text-[#3C4A45] hover:bg-[#F7F5F0] cursor-pointer"
+              className="inline-flex flex-1 items-center justify-center rounded-2xl border-2 border-[#B8D8EE] bg-white px-5 py-3 text-sm font-bold text-[#2D4D6E] hover:bg-[#F2FAFF] cursor-pointer"
             >
-              <span>返回检查或补答</span>
+              返回检查或补答
             </button>
             <button
               type="button"
               disabled={!enoughAnswers}
               onClick={handleConfirmSubmit}
-              className={`inline-flex flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-base font-semibold text-white transition ${
+              className={`inline-flex flex-1 items-center justify-center gap-2 px-5 py-3 text-base font-extrabold ${
                 enoughAnswers
-                  ? 'bg-[#2C6E58] hover:bg-[#235947] shadow-[0_6px_16px_rgba(44,110,88,0.22)] cursor-pointer'
-                  : 'bg-[#BCC6C1] cursor-not-allowed'
+                  ? 'btn-sky cursor-pointer'
+                  : 'rounded-2xl bg-[#CBD5E1] text-white cursor-not-allowed'
               }`}
             >
-              <span>确认并查看评估结果</span>
+              <span>确认提交并生成分层建议</span>
               <ArrowRight className="h-4.5 w-4.5" />
             </button>
           </div>
@@ -205,34 +208,31 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
   const progressPct = ((currentIdx + 1) / NDI_QUESTIONS.length) * 100;
 
   return (
-    <div className="space-y-4 pb-10">
-      {/* Top Bar & Progress */}
+    <div className="space-y-4 pb-6">
       <div className="flex items-center justify-between">
         <button
           type="button"
           onClick={onBackToIntake}
-          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium text-[#4E5E58] hover:bg-white/80 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-semibold text-[#3C5B7C] hover:bg-[#E4F3FC] cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>基本信息</span>
+          <span>返回上一步</span>
         </button>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-[#235D49] bg-[#E9F3EE] px-3 py-1 rounded-full tabular-nums">
-            第 {currentIdx + 1} 题 / 共 {NDI_QUESTIONS.length} 题
-          </span>
-        </div>
+        <span className="text-xs font-extrabold text-[#0369A1] bg-[#E0F2FE] border border-[#7DD3FC] px-3 py-1 rounded-full tabular-nums">
+          {stageMeta.shortLabel} · 第 {currentIdx + 1} 题 / 共 {NDI_QUESTIONS.length} 题
+        </span>
       </div>
 
-      {/* Progress Track + Quick Jump Dots */}
-      <div className="rounded-2xl border border-[#E6E2D9] bg-white/90 px-4 py-3 space-y-2.5">
-        <div className="flex items-center justify-between text-xs text-[#63716C]">
-          <span>颈椎功能障碍指数（NDI）问卷 · 预计 3—7 分钟</span>
-          <span className="tabular-nums font-medium text-[#2C6E58]">已答 {stats.answered}/10</span>
+      {/* Progress Track */}
+      <div className="rounded-2xl border border-[#C6E3F6] bg-[#F5FAFE] px-4 py-3 space-y-2.5">
+        <div className="flex items-center justify-between text-xs text-[#4B6884]">
+          <span>原版颈椎功能障碍指数（NDI）十题问卷</span>
+          <span className="tabular-nums font-bold text-[#0284C7]">已答 {stats.answered}/10</span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[#EAE6DD]">
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#DBEBF7]">
           <div
-            className="h-full rounded-full bg-[#2C6E58] transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-r from-[#0EA5E9] to-[#F97316] transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -248,14 +248,14 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
                 type="button"
                 title={`第${q.id}题：${q.shortTitle}`}
                 onClick={() => setCurrentIdx(idx)}
-                className={`h-7 flex-1 rounded-lg text-xs font-semibold tabular-nums transition cursor-pointer ${
+                className={`h-7 flex-1 rounded-lg text-xs font-bold tabular-nums transition cursor-pointer ${
                   isCurrent
-                    ? 'bg-[#2C6E58] text-white shadow-sm'
+                    ? 'bg-[#0284C7] text-white shadow-xs'
                     : isDone
-                      ? 'bg-[#E3F1EA] text-[#225B47] hover:bg-[#D2E9DD]'
+                      ? 'bg-[#DCFCE7] text-[#15803D] hover:bg-[#BBF7D0]'
                       : isNA
-                        ? 'bg-[#F8EFE1] text-[#9A6024]'
-                        : 'bg-[#F3F1EC] text-[#788580] hover:bg-[#E9E6DF]'
+                        ? 'bg-[#FFEDD5] text-[#C2410C]'
+                        : 'bg-white text-[#64748B] border border-[#DCEBF7]'
                 }`}
               >
                 {q.id}
@@ -265,24 +265,22 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
         </div>
       </div>
 
-      {/* Subtle Intro on Q1 */}
       {currentIdx === 0 && (
-        <div className="rounded-2xl border border-[#E5E2DA] bg-[#FAF9F4] px-4 py-3 text-xs leading-relaxed text-[#5C6A65]">
+        <div className="rounded-2xl border border-[#BAE6FD] bg-[#F2FAFF] px-4 py-3 text-xs leading-relaxed text-[#2C4E6F]">
           {NDI_INTRO_TEXT}
         </div>
       )}
 
       {/* Question Card */}
-      <section className="rounded-3xl border border-[#E4E0D8] bg-white/95 p-5 sm:p-7 shadow-[0_10px_30px_rgba(31,41,38,0.05)]">
-        <div className="space-y-1.5 pb-4 border-b border-[#EFECE5]">
-          <div className="text-xs font-semibold tracking-wide text-[#2C6E58]">
+      <section className="rounded-2xl border-2 border-[#B9DCF2] bg-white p-5 sm:p-7">
+        <div className="space-y-1.5 pb-4 border-b border-[#E3F0FA]">
+          <div className="text-xs font-extrabold tracking-wide text-[#EA580C]">
             问题 {currentQ.id} / 10
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#1A2622]">{currentQ.title}</h1>
-          {currentQ.hint && <p className="text-xs sm:text-sm text-[#63716C]">{currentQ.hint}</p>}
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#153152]">{currentQ.title}</h2>
+          {currentQ.hint && <p className="text-xs sm:text-sm text-[#5A738C]">{currentQ.hint}</p>}
         </div>
 
-        {/* 6 Verbatim Options Vertically Stacked */}
         <div className="mt-5 space-y-2.5" role="radiogroup" aria-label={currentQ.title}>
           {currentQ.options.map((optionText, score) => {
             const isSelected = currentAnswer === score;
@@ -293,24 +291,24 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => selectOption(score as 0 | 1 | 2 | 3 | 4 | 5)}
-                className={`group flex w-full items-start gap-3.5 rounded-2xl border p-4 text-left transition cursor-pointer ${
+                className={`group flex w-full items-start gap-3.5 rounded-2xl border-2 p-4 text-left transition cursor-pointer ${
                   isSelected
-                    ? 'border-[#2C6E58] bg-[#EEF6F2] shadow-[0_2px_10px_rgba(44,110,88,0.1)]'
-                    : 'border-[#E6E2D9] bg-[#FCFBF8] hover:border-[#2C6E58]/45 hover:bg-white'
+                    ? 'border-[#0284C7] bg-[#EFF8FF] shadow-[0_2px_10px_rgba(2,132,199,0.12)]'
+                    : 'border-[#DCECF8] bg-[#FAFDFE] hover:border-[#38BDF8] hover:bg-white'
                 }`}
               >
                 <span
                   className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${
                     isSelected
-                      ? 'border-[#2C6E58] bg-[#2C6E58] text-white'
-                      : 'border-[#C5CCC8] bg-white group-hover:border-[#2C6E58]/60'
+                      ? 'border-[#0284C7] bg-[#0284C7] text-white'
+                      : 'border-[#9CC3DF] bg-white group-hover:border-[#0284C7]'
                   }`}
                 >
                   {isSelected && <Check className="h-3 w-3 stroke-[3]" />}
                 </span>
                 <span
                   className={`text-sm sm:text-[15px] leading-relaxed ${
-                    isSelected ? 'font-semibold text-[#173B2E]' : 'text-[#2B3733]'
+                    isSelected ? 'font-bold text-[#0C4A6E]' : 'text-[#233E5C]'
                   }`}
                 >
                   {optionText}
@@ -319,37 +317,36 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
             );
           })}
 
-          {/* Dedicated N/A Option for Q9 Driving */}
           {currentQ.allowNotApplicable && (
             <button
               type="button"
               role="radio"
               aria-checked={currentAnswer === 'na'}
               onClick={() => selectOption('na')}
-              className={`mt-3 flex w-full items-start gap-3.5 rounded-2xl border border-dashed p-4 text-left transition cursor-pointer ${
+              className={`mt-3 flex w-full items-start gap-3.5 rounded-2xl border-2 border-dashed p-4 text-left transition cursor-pointer ${
                 currentAnswer === 'na'
-                  ? 'border-[#C98643] bg-[#FDF5EA]'
-                  : 'border-[#D9CEBF] bg-[#FAF8F3] hover:border-[#C98643]/70'
+                  ? 'border-[#EA580C] bg-[#FFF7ED]'
+                  : 'border-[#FDBA74] bg-[#FFFBF5] hover:border-[#EA580C]'
               }`}
             >
               <span
                 className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${
                   currentAnswer === 'na'
-                    ? 'border-[#C98643] bg-[#C98643] text-white'
-                    : 'border-[#CBBCA9] bg-white'
+                    ? 'border-[#EA580C] bg-[#EA580C] text-white'
+                    : 'border-[#FDBA74] bg-white'
                 }`}
               >
                 {currentAnswer === 'na' && <Check className="h-3 w-3 stroke-[3]" />}
               </span>
               <div>
                 <div
-                  className={`text-sm font-semibold ${
-                    currentAnswer === 'na' ? 'text-[#8B531A]' : 'text-[#5D5244]'
+                  className={`text-sm font-bold ${
+                    currentAnswer === 'na' ? 'text-[#C2410C]' : 'text-[#7C4118]'
                   }`}
                 >
                   {currentQ.notApplicableLabel}
                 </div>
-                <div className="mt-0.5 text-xs text-[#827565]">
+                <div className="mt-0.5 text-xs text-[#9A5B2C]">
                   选择后本题记为未完成项，计分分母将自动按实际完成题数计算
                 </div>
               </div>
@@ -357,16 +354,15 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
           )}
         </div>
 
-        {/* Navigation Footer */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFECE5] pt-5">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E3F0FA] pt-5">
           <button
             type="button"
             disabled={currentIdx === 0}
             onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-4 py-2.5 text-sm font-bold transition ${
               currentIdx === 0
-                ? 'border-[#EAE6DE] text-[#B4BDB9] cursor-not-allowed'
-                : 'border-[#D7D2C8] bg-white text-[#3E4C47] hover:bg-[#F5F3EE] cursor-pointer'
+                ? 'border-[#E2EDF5] text-[#A0B6C9] cursor-not-allowed'
+                : 'border-[#B8D8EE] bg-white text-[#274768] hover:bg-[#F0F9FF] cursor-pointer'
             }`}
           >
             <ArrowLeft className="h-4 w-4" />
@@ -378,7 +374,7 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
               <button
                 type="button"
                 onClick={handleSkipCurrent}
-                className="inline-flex items-center gap-1 rounded-xl px-3 py-2.5 text-xs font-medium text-[#707E79] hover:bg-[#F3F1EC] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#607A94] hover:bg-[#EEF7FD] cursor-pointer"
               >
                 <SkipForward className="h-3.5 w-3.5" />
                 <span>{currentQ.allowNotApplicable ? '不开车，跳过' : '暂跳过'}</span>
@@ -388,11 +384,7 @@ export const NDIQuiz: React.FC<NDIQuizProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition cursor-pointer ${
-                currentAnswer !== null
-                  ? 'bg-[#2C6E58] hover:bg-[#235947] shadow-sm'
-                  : 'bg-[#5F7B71] hover:bg-[#4E6960]'
-              }`}
+              className="btn-sky inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-extrabold cursor-pointer"
             >
               <span>{currentIdx === NDI_QUESTIONS.length - 1 ? '核对并提交' : '下一题'}</span>
               <ArrowRight className="h-4 w-4" />
