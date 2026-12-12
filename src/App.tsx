@@ -209,10 +209,10 @@ export function App() {
     screen === 'onboard_ndi';
 
   return (
-    <div className="min-h-screen flex items-start justify-center sm:py-5 sm:px-4">
+    <div className="min-h-screen flex items-start justify-center bg-[#F4F1EA] sm:py-6 sm:px-4">
       <div
-        className={`w-full min-h-screen sm:min-h-[calc(100vh-40px)] bg-gradient-to-b from-[#F4FAFE] via-[#FAFDFE] to-[#EFF8FD] sm:rounded-[34px] sm:border-2 sm:border-[#CBE4F5] sm:shadow-[0_20px_60px_rgba(14,116,179,0.12)] overflow-x-hidden transition-all duration-300 ${
-          isWideView ? 'max-w-3xl' : 'max-w-[460px]'
+        className={`w-full min-h-screen sm:min-h-[calc(100vh-48px)] bg-[#FAF8F4] sm:rounded-[32px] sm:border sm:border-[#EAE4D8] sm:shadow-[0_18px_50px_rgba(72,62,48,0.06)] overflow-x-hidden transition-all duration-300 ${
+          isWideView ? 'max-w-3xl' : 'max-w-[440px]'
         }`}
       >
         {screen === 'splash' && (

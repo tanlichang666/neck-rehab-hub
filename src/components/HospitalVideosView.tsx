@@ -6,7 +6,6 @@ import {
   Eye,
   Play,
   RefreshCw,
-  Video,
   X,
 } from 'lucide-react';
 import { NDIAssessmentResult } from '../types/clinical';
@@ -61,106 +60,72 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
   }, [manifest.items, filter, latestNDI]);
 
   return (
-    <div className="min-h-[calc(100vh-24px)] px-5 py-5 sm:px-6 space-y-5 pb-12">
+    <div className="min-h-[calc(100vh-24px)] px-7 py-7 sm:px-8 space-y-6 pb-12">
       {/* Top Bar */}
       <div className="relative flex items-center justify-center py-2">
         <button
           type="button"
           onClick={onBack}
           aria-label="返回首页"
-          className="absolute left-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#1E3A5F] text-[#153152] hover:bg-[#E0F2FE] cursor-pointer"
+          className="absolute left-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C3] text-[#4E4942] hover:bg-[#F2EDE4] transition cursor-pointer"
         >
-          <ChevronLeft className="h-5 w-5" />
+          <ChevronLeft className="h-4.5 w-4.5" strokeWidth={1.7} />
         </button>
-        <h1 className="text-lg font-extrabold text-[#153152]">广医五院科普视频</h1>
+        <h1 className="text-[17px] font-semibold text-[#33302C]">广医五院科普专栏</h1>
         <button
           type="button"
           onClick={onRefresh}
           aria-label="刷新"
-          className="absolute right-0 flex h-9 w-9 items-center justify-center rounded-full text-[#0369A1] hover:bg-[#E0F2FE] cursor-pointer"
+          className="absolute right-0 flex h-8 w-8 items-center justify-center rounded-full text-[#7A746B] hover:bg-[#F2EDE4] transition cursor-pointer"
         >
-          <RefreshCw className={`h-4.5 w-4.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.6} />
         </button>
       </div>
 
-      {/* Simple Hospital Banner */}
-      <div className="overflow-hidden rounded-[24px] border-2 border-[#CBE4F5] bg-white shadow-xs">
-        <img
-          src="./art/card-hospital-edu.jpg"
-          alt="广医五院康复宣教"
-          className="h-36 w-full object-cover"
-        />
-        <div className="px-4 py-3 text-xs sm:text-sm font-semibold text-[#3C5875]">
-          广州医科大学附属第五医院 · 康复科普视频、公众号推文与课题资料
+      {/* Quiet Editorial Note */}
+      <div className="cream-panel px-5 py-4 space-y-1">
+        <div className="text-xs tracking-wider text-[#8C857A]">广州医科大学附属第五医院</div>
+        <div className="text-sm text-[#4F4A43] leading-relaxed">
+          康复科公众号科普推文、视频号教学与课题宣讲资料，实时更新。
         </div>
       </div>
 
-      {/* Clean Large Filter Pills */}
+      {/* Soft Minimal Filter Tabs */}
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setFilter('all')}
-          className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-            filter === 'all'
-              ? 'bg-[#153152] text-white'
-              : 'bg-white border border-[#CBE4F5] text-[#355575]'
-          }`}
-        >
-          全部
-        </button>
-        {latestNDI && (
-          <button
-            type="button"
-            onClick={() => setFilter('matched')}
-            className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-              filter === 'matched'
-                ? 'bg-[#F97316] text-white'
-                : 'bg-[#FFF7ED] border border-[#FDBA74] text-[#C2410C]'
-            }`}
-          >
-            推荐给我
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => setFilter('wechat_video')}
-          className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-            filter === 'wechat_video'
-              ? 'bg-[#0284C7] text-white'
-              : 'bg-white border border-[#CBE4F5] text-[#355575]'
-          }`}
-        >
-          视频号科普
-        </button>
-        <button
-          type="button"
-          onClick={() => setFilter('wechat_article')}
-          className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-            filter === 'wechat_article'
-              ? 'bg-[#0284C7] text-white'
-              : 'bg-white border border-[#CBE4F5] text-[#355575]'
-          }`}
-        >
-          公众号推文
-        </button>
-        <button
-          type="button"
-          onClick={() => setFilter('ppt')}
-          className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-            filter === 'ppt'
-              ? 'bg-[#0284C7] text-white'
-              : 'bg-white border border-[#CBE4F5] text-[#355575]'
-          }`}
-        >
-          课题 PPT
-        </button>
+        {(
+          [
+            { id: 'all', label: '全部' },
+            ...(latestNDI ? [{ id: 'matched', label: '推荐给我' }] : []),
+            { id: 'wechat_video', label: '视频号' },
+            { id: 'wechat_article', label: '公众号' },
+            { id: 'ppt', label: '课题 PPT' },
+          ] as { id: 'all' | 'matched' | MaterialCategory; label: string }[]
+        ).map((tab) => {
+          const active = filter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                active
+                  ? tab.id === 'matched'
+                    ? 'bg-[#F4E6CC] text-[#6A4F29]'
+                    : 'bg-[#DCEBF2] text-[#2F5B6D]'
+                  : 'bg-white border border-[#EAE4D8] text-[#7A746B] hover:bg-[#F5F1E9]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Clean Elder-Friendly List */}
-      <div className="space-y-3.5">
+      {/* Airy List of Posts & Videos */}
+      <div className="space-y-4">
         {items.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#B9DCF2] bg-white p-8 text-center text-sm text-[#647E99]">
-            暂无该分类下的科普内容
+          <div className="cream-card p-8 text-center text-sm text-[#948D82]">
+            当前分类下暂无内容
           </div>
         ) : (
           items.map((item) => {
@@ -170,29 +135,22 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
             const canModal = isImage(item) || isPDF(item) || isMP4(item);
 
             return (
-              <article
-                key={item.id}
-                className="rounded-[24px] border-2 border-[#D4E9F7] bg-white p-4 sm:p-5 shadow-[0_6px_18px_rgba(14,116,179,0.06)] space-y-3"
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${meta.badgeClass}`}>
+              <article key={item.id} className="cream-card p-5 space-y-3">
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="rounded-lg bg-[#F4F0E7] px-2.5 py-0.5 font-medium text-[#665F55]">
                     {meta.shortLabel}
                   </span>
                   {item.channelSource && (
-                    <span className="text-[11px] font-semibold text-[#5E7690]">
-                      {item.channelSource}
-                    </span>
+                    <span className="text-[#9E978C] truncate">{item.channelSource}</span>
                   )}
                 </div>
 
-                <h2 className="text-base font-extrabold text-[#153152] leading-snug">
+                <h2 className="text-[15px] font-semibold text-[#33302C] leading-snug">
                   {item.title}
                 </h2>
 
                 {item.description && (
-                  <p className="text-xs sm:text-sm text-[#546E88] leading-relaxed">
-                    {item.description}
-                  </p>
+                  <p className="text-xs text-[#7D766D] leading-relaxed">{item.description}</p>
                 )}
 
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -200,10 +158,14 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setPreviewItem(item)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0284C7] py-2.5 px-4 text-sm font-extrabold text-white hover:bg-[#0369A1] cursor-pointer"
+                      className="btn-soft-blue flex-1 py-2.5 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      {isMP4(item) ? <Play className="h-4 w-4 fill-current" /> : <Eye className="h-4 w-4" />}
-                      <span>{isMP4(item) ? '立即播放视频' : '直接查看'}</span>
+                      {isMP4(item) ? (
+                        <Play className="h-3.5 w-3.5" strokeWidth={1.8} />
+                      ) : (
+                        <Eye className="h-3.5 w-3.5" strokeWidth={1.7} />
+                      )}
+                      <span>{isMP4(item) ? '播放视频' : '直接查看'}</span>
                     </button>
                   )}
 
@@ -212,9 +174,9 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
                       href={officeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#FFF7ED] border border-[#FDBA74] py-2.5 px-4 text-sm font-extrabold text-[#C2410C]"
+                      className="btn-soft-butter flex-1 py-2.5 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                     >
-                      <Eye className="h-4 w-4" />
+                      <Eye className="h-3.5 w-3.5" strokeWidth={1.7} />
                       <span>在线预览 PPT</span>
                     </a>
                   )}
@@ -225,23 +187,21 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
                       download={item.sourceType === 'file' ? item.fileName || item.title : undefined}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0284C7] py-2.5 px-4 text-sm font-extrabold text-white hover:bg-[#0369A1]"
+                      className="btn-soft-blue flex-1 py-2.5 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                     >
-                      {item.category === 'wechat_video' ? (
-                        <Video className="h-4 w-4" />
-                      ) : item.sourceType === 'file' ? (
-                        <Download className="h-4 w-4" />
+                      {item.sourceType === 'file' ? (
+                        <Download className="h-3.5 w-3.5" strokeWidth={1.7} />
                       ) : (
-                        <ExternalLink className="h-4 w-4" />
+                        <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.7} />
                       )}
                       <span>
                         {item.category === 'wechat_video'
-                          ? '打开视频号观看'
+                          ? '前往视频号观看'
                           : item.category === 'wechat_article'
                             ? '阅读公众号推文'
                             : item.sourceType === 'file'
-                              ? '下载查看文件'
-                              : '打开查看'}
+                              ? '下载文件'
+                              : '打开链接'}
                       </span>
                     </a>
                   )}
@@ -252,23 +212,23 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
         )}
       </div>
 
-      {/* Inline Media Modal */}
+      {/* Inline Media Lightbox */}
       {previewItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F243D]/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-2xl rounded-3xl bg-white overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#DCECF7]">
-              <h3 className="text-sm font-extrabold text-[#153152] truncate pr-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E2A26]/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-2xl rounded-3xl bg-[#FAF8F4] overflow-hidden shadow-2xl border border-[#EAE4D8]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#EAE4D8]">
+              <h3 className="text-sm font-semibold text-[#33302C] truncate pr-3">
                 {previewItem.title}
               </h3>
               <button
                 type="button"
                 onClick={() => setPreviewItem(null)}
-                className="rounded-full p-1.5 text-[#546E88] hover:bg-[#E0F2FE] cursor-pointer"
+                className="rounded-full p-1.5 text-[#7A746B] hover:bg-[#EFEAE0] cursor-pointer"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4.5 w-4.5" strokeWidth={1.7} />
               </button>
             </div>
-            <div className="bg-black p-2 flex items-center justify-center">
+            <div className="bg-[#1A1917] p-2 flex items-center justify-center">
               {isMP4(previewItem) ? (
                 <video
                   src={resolvePublicFileUrl(previewItem)}

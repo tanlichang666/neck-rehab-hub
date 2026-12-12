@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PatientAccount } from '../types/clinical';
 
 interface AppSplashWelcomeProps {
@@ -26,61 +26,42 @@ export const AppSplashWelcome: React.FC<AppSplashWelcomeProps> = ({
   };
 
   return (
-    <div className="min-h-[calc(100vh-24px)] flex flex-col justify-between px-5 py-7 sm:px-7">
-      {/* Top Identity */}
-      <div className="space-y-3 text-center pt-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E0F2FE] px-3.5 py-1 text-xs font-bold text-[#0369A1]">
-          <span>广医五院康复宣教协同</span>
+    <div className="min-h-[calc(100vh-24px)] flex flex-col justify-between px-7 py-10 sm:px-9">
+      {/* Quiet Editorial Header */}
+      <div className="space-y-3 pt-2">
+        <div className="text-xs tracking-[0.16em] text-[#8E867B]">
+          广医五院康复宣教协同
         </div>
 
-        <h1 className="font-display-art text-4xl font-bold tracking-wide">
-          <span className="brand-orange-grad">颈</span>
-          <span className="brand-blue-grad">享安康</span>
+        <h1 className="font-editorial text-[34px] font-semibold tracking-wider text-[#2F2C28] leading-tight">
+          颈享安康
         </h1>
 
-        <p className="text-base font-semibold text-[#3C5875]">
-          欢迎进入颈享安康 · 动动脖子，放松一下
+        <p className="text-[15px] text-[#7A746B] leading-relaxed">
+          动动脖子，放松一下
         </p>
       </div>
 
-      {/* Center Minimalist Illustration */}
-      <div className="my-5 space-y-4">
-        <div className="mx-auto overflow-hidden rounded-3xl border-2 border-[#C6E3F6] bg-white shadow-[0_12px_32px_rgba(14,116,179,0.09)]">
-          <img
-            src="./art/hero-relief-blue.jpg"
-            alt="颈享安康科学护颈插画"
-            className="w-full h-52 object-cover"
-          />
-        </div>
-
-        {/* 3 Super Short Elder-Friendly Highlights */}
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-2xl bg-[#F0F9FF] py-3 px-2">
-            <div className="text-lg">📋</div>
-            <div className="mt-1 text-xs font-bold text-[#153152]">测颈椎状态</div>
-          </div>
-          <div className="rounded-2xl bg-[#FFF7ED] py-3 px-2">
-            <div className="text-lg">🎮</div>
-            <div className="mt-1 text-xs font-bold text-[#153152]">玩护颈游戏</div>
-          </div>
-          <div className="rounded-2xl bg-[#F0F9FF] py-3 px-2">
-            <div className="text-lg">🏅</div>
-            <div className="mt-1 text-xs font-bold text-[#153152]">打卡领勋章</div>
-          </div>
-        </div>
+      {/* Seamless Floating Watercolor Illustration (No heavy box!) */}
+      <div className="my-6 flex justify-center">
+        <img
+          src="./art/ins-home-relief.jpg"
+          alt="颈享安康极简插画"
+          className="w-full max-w-[300px] h-auto object-contain mix-blend-multiply"
+        />
       </div>
 
-      {/* Simple Login & Primary CTA */}
-      <div className="space-y-3.5">
+      {/* Gentle Minimalist Input & Soft Actions */}
+      <div className="space-y-4">
         {existingAccounts.length > 0 && (
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="text-xs text-[#647E99]">老用户快捷进入：</span>
+          <div className="flex flex-wrap items-center gap-2 pb-1">
+            <span className="text-xs text-[#9C958A]">快捷登录</span>
             {existingAccounts.slice(0, 3).map((acc) => (
               <button
                 key={acc.accountKey}
                 type="button"
                 onClick={() => onEnterAndTest(acc.accountKey, acc.displayName, true)}
-                className="rounded-full border border-[#7DD3FC] bg-[#F0F9FF] px-3 py-1 text-xs font-bold text-[#0369A1] hover:bg-[#E0F2FE] cursor-pointer"
+                className="rounded-xl bg-[#F3EFE6] px-3 py-1 text-xs font-medium text-[#524D45] hover:bg-[#EAE3D5] transition cursor-pointer"
               >
                 {acc.displayName}
               </button>
@@ -93,47 +74,40 @@ export const AppSplashWelcome: React.FC<AppSplashWelcomeProps> = ({
           maxLength={18}
           value={nameInput}
           onChange={(e) => setNameInput(e.target.value)}
-          placeholder="输入您的称呼或手机号后4位（用于保存打卡）"
-          className="w-full rounded-2xl border-2 border-[#CBE4F5] bg-white px-4 py-3.5 text-base text-[#153152] placeholder:text-[#8BA3B9] focus:border-[#0284C7] focus:outline-none"
+          placeholder="输入称呼或手机号后 4 位（用于记录随访）"
+          className="w-full rounded-2xl border border-[#E6DFD3] bg-white px-4 py-3.5 text-[15px] text-[#33302C] placeholder:text-[#B3ACA1] focus:border-[#9EC1D1] focus:outline-none transition"
         />
 
-        <label className="flex items-start gap-2 px-1 text-xs text-[#546E88] leading-relaxed cursor-pointer">
+        <label className="flex items-start gap-2.5 px-0.5 text-xs text-[#8D867B] leading-relaxed cursor-pointer">
           <input
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-[#0284C7]"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#528296]"
           />
           <span>
-            我知晓本应用提供<strong>自我管理建议</strong>与动作引导，不做临床诊断；记录以去标识化编号存本地。
+            已知晓本应用仅提供自我管理建议与动作引导，不做临床诊断；记录以去标识化方式保存于本机。
           </span>
         </label>
 
-        {err && (
-          <div className="text-center text-xs font-bold text-[#DC2626]">{err}</div>
-        )}
+        {err && <div className="text-xs text-[#B35454]">{err}</div>}
 
         <button
           type="button"
           onClick={() => handleStart(false)}
-          className="w-full rounded-full bg-[#153152] py-4 px-6 text-base font-extrabold text-white shadow-[0_8px_20px_rgba(21,49,82,0.22)] hover:bg-[#1E436E] active:scale-[0.99] transition inline-flex items-center justify-center gap-2 cursor-pointer"
+          className="btn-soft-blue w-full py-3.5 px-6 text-[15px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
         >
-          <CheckCircle2 className="h-5 w-5 text-[#38BDF8]" />
-          <span>开始测试我的颈椎状态</span>
-          <ArrowRight className="h-5 w-5" />
+          <span>开始颈椎状态测试</span>
+          <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
         </button>
 
-        <div className="flex items-center justify-between pt-1 px-1">
-          <span className="inline-flex items-center gap-1 text-[11px] text-[#7D94AB]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#0284C7]" />
-            <span>广医五院康复科参考框架</span>
-          </span>
+        <div className="pt-1 text-center">
           <button
             type="button"
             onClick={() => handleStart(true)}
-            className="text-xs font-semibold text-[#647E99] hover:text-[#0284C7] cursor-pointer"
+            className="text-xs text-[#9E978C] hover:text-[#4E4942] transition cursor-pointer"
           >
-            先逛逛首页 &gt;
+            先进入首页看看
           </button>
         </div>
       </div>

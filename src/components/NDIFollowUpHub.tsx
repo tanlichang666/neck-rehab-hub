@@ -2,9 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
-  CalendarClock,
   CheckCircle2,
-  ClipboardCheck,
   Download,
   PlusCircle,
   TrendingDown,
@@ -20,10 +18,8 @@ import {
 } from '../types/clinical';
 import {
   analyzeLongitudinalProgress,
-  describeVAS,
   formatDuration,
   hasAnyRedFlag,
-  NDI_LEVEL_GUIDANCE,
 } from '../utils/scoring';
 import { exportResearchDataJSON } from '../utils/storage';
 import { IntakeForm } from './IntakeForm';
@@ -98,30 +94,14 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
     setScreen('intake');
   };
 
-  const handlePassIntake = (nextProfile: UserProfile) => {
-    onUpdateProfile(nextProfile);
-    setScreen('quiz');
-  };
-
-  const handleRedFlag = (nextProfile: UserProfile) => {
-    onUpdateProfile(nextProfile);
-    setScreen('red_flag');
-  };
-
-  const handleQuizComplete = (result: NDIAssessmentResult) => {
-    onCompleteNDI(result);
-    setScreen('result');
-  };
-
-  // Interactive SVG Trend Chart (Baseline -> 1M -> 3M -> 6M)
   const renderTrendChart = () => {
     if (chronological.length === 0) return null;
-    const width = 560;
-    const height = 190;
-    const padL = 44;
+    const width = 540;
+    const height = 180;
+    const padL = 40;
     const padR = 24;
     const padT = 20;
-    const padB = 34;
+    const padB = 32;
     const innerW = width - padL - padR;
     const innerH = height - padT - padB;
 
@@ -140,20 +120,17 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
     const polylinePoints = points.map((p) => `${p.x},${p.y}`).join(' ');
 
     return (
-      <div className="rounded-2xl border border-[#C6E3F6] bg-[#F8FCFF] p-4 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-extrabold text-[#153152]">
-            NDI 长期随访改善曲线（50 分制，分数越低越健康）
-          </span>
-          <span className="text-[#5C7691]">参考阈值：≤4 预防 · ≤14 轻度 · ≤24 中度 · ≥25 转线下</span>
+      <div className="rounded-2xl bg-[#FAF8F4] border border-[#EFEAE0] p-4 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7A746B]">
+          <span className="font-medium text-[#33302C]">NDI 长期随访改善曲线（分数越低越健康）</span>
+          <span>≤4 预防 · ≤14 轻度 · ≤24 中度 · ≥25 转线下</span>
         </div>
 
         <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto overflow-visible">
-          {/* Reference threshold horizontal lines */}
           {[
-            { score: 25, label: '25分 中重度线', color: '#FCA5A5' },
-            { score: 14, label: '14分 轻/中度线', color: '#FDBA74' },
-            { score: 4, label: '4分 预防线', color: '#7DD3FC' },
+            { score: 25, color: '#E3BEBE' },
+            { score: 14, color: '#E5CFA8' },
+            { score: 4, color: '#BFD7E3' },
           ].map((line) => {
             const y = scoreToY(line.score);
             return (
@@ -167,55 +144,38 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
                   strokeWidth="1.2"
                   strokeDasharray="4 4"
                 />
-                <text x={padL - 6} y={y + 3} fontSize="9.5" textAnchor="end" fill="#64748B">
+                <text x={padL - 6} y={y + 3} fontSize="9.5" textAnchor="end" fill="#9E978C">
                   {line.score}
                 </text>
               </g>
             );
           })}
 
-          {/* Baseline axis */}
-          <line x1={padL} y1={padT + innerH} x2={width - padR} y2={padT + innerH} stroke="#CBD5E1" />
+          <line x1={padL} y1={padT + innerH} x2={width - padR} y2={padT + innerH} stroke="#E4DDD1" />
 
-          {/* Connecting line */}
           {points.length > 1 && (
             <polyline
               fill="none"
-              stroke="#0284C7"
-              strokeWidth="3"
+              stroke="#6E9EB3"
+              strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
               points={polylinePoints}
             />
           )}
 
-          {/* Data dots */}
           {points.map(({ x, y, item }) => {
             const stageLabel = FOLLOW_UP_STAGE_META[item.followUpStage || 'baseline'].shortLabel;
             return (
               <g key={item.id}>
-                <circle cx={x} cy={y} r="6" fill="#F97316" stroke="#FFFFFF" strokeWidth="2.5" />
-                <text
-                  x={x}
-                  y={y - 11}
-                  textAnchor="middle"
-                  fontSize="11"
-                  fontWeight="700"
-                  fill="#153152"
-                >
+                <circle cx={x} cy={y} r="5.5" fill="#CFA568" stroke="#FFFFFF" strokeWidth="2.5" />
+                <text x={x} y={y - 10} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#33302C">
                   {item.equivalentScore50}分
                 </text>
-                <text
-                  x={x}
-                  y={height - 14}
-                  textAnchor="middle"
-                  fontSize="10"
-                  fontWeight="600"
-                  fill="#3C5875"
-                >
+                <text x={x} y={height - 13} textAnchor="middle" fontSize="10" fill="#6E685F">
                   {stageLabel}
                 </text>
-                <text x={x} y={height - 2} textAnchor="middle" fontSize="9" fill="#7D94AB">
+                <text x={x} y={height - 1} textAnchor="middle" fontSize="9" fill="#A8A196">
                   {formatDate(item.timestamp).slice(5)}
                 </text>
               </g>
@@ -227,45 +187,42 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
   };
 
   return (
-    <div className="space-y-5 pb-12">
-      {/* Header Banner */}
-      <section className="sketch-card p-5 sm:p-6 bg-gradient-to-r from-[#EBF7FE] via-white to-[#FFF7EE]">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#7DD3FC] bg-[#E0F2FE] px-3 py-0.5 text-xs font-bold text-[#0369A1]">
-              <CalendarClock className="h-3.5 w-3.5" />
-              <span>NDI 独立评估 · 1 / 3 / 6 个月长期随访系统</span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#153152]">
-              颈椎功能障碍指数（NDI）长期随访与方案调整
-            </h1>
-            <p className="text-xs sm:text-sm text-[#4D6883]">
-              通过基线建档与 1 个月、3 个月、6 个月定期复评，客观追踪疼痛与日常活动改善幅度，动态决定维持、升级或调整康复方案。
-            </p>
+    <div className="space-y-6 pb-12">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div className="space-y-1">
+          <div className="text-xs tracking-wider text-[#948D82]">
+            1 / 3 / 6 个月长期随访 · 档案 {account.participantId}
           </div>
-
-          <button
-            type="button"
-            onClick={() =>
-              exportResearchDataJSON(account, profile, ndiHistory, trainingHistory)
-            }
-            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#0284C7] bg-white px-3.5 py-2 text-xs font-extrabold text-[#0369A1] hover:bg-[#E0F2FE] cursor-pointer"
-          >
-            <Download className="h-4 w-4" />
-            <span>导出随访 JSON（课题用）</span>
-          </button>
+          <h1 className="font-editorial text-2xl font-semibold text-[#2F2C28]">
+            NDI 颈椎功能长期随访
+          </h1>
         </div>
-      </section>
+        <button
+          type="button"
+          onClick={() => exportResearchDataJSON(account, profile, ndiHistory, trainingHistory)}
+          className="btn-soft-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium cursor-pointer"
+        >
+          <Download className="h-3.5 w-3.5" strokeWidth={1.7} />
+          <span>导出随访记录</span>
+        </button>
+      </div>
 
-      {/* Main Content Area */}
-      <div className="sketch-card p-4 sm:p-6">
+      {/* Main Content */}
+      <div className="cream-card p-5 sm:p-6">
         {screen === 'intake' && (
           <IntakeForm
             initialProfile={profile}
             isFirstTime={ndiHistory.length === 0}
             onBack={ndiHistory.length > 0 ? () => setScreen('overview') : undefined}
-            onPassToNDI={handlePassIntake}
-            onRedFlagTriggered={handleRedFlag}
+            onPassToNDI={(p) => {
+              onUpdateProfile(p);
+              setScreen('quiz');
+            }}
+            onRedFlagTriggered={(p) => {
+              onUpdateProfile(p);
+              setScreen('red_flag');
+            }}
           />
         )}
 
@@ -282,7 +239,10 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
             profile={profile}
             followUpStage={selectedStage}
             onBackToIntake={() => setScreen('intake')}
-            onComplete={handleQuizComplete}
+            onComplete={(res) => {
+              onCompleteNDI(res);
+              setScreen('result');
+            }}
           />
         )}
 
@@ -300,9 +260,9 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
               <button
                 type="button"
                 onClick={() => setScreen('overview')}
-                className="text-xs font-bold text-[#0284C7] underline underline-offset-4 cursor-pointer"
+                className="text-xs text-[#547F91] hover:underline cursor-pointer"
               >
-                查看完整 1/3/6 个月随访时间轴与改善折线图 →
+                查看 1/3/6 个月随访曲线与历史记录
               </button>
             </div>
           </div>
@@ -310,99 +270,75 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
 
         {screen === 'overview' && (
           <div className="space-y-6">
-            {/* Longitudinal Comparison Card */}
-            <div
-              className={`rounded-2xl border-2 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
-                progress.status === 'worsened'
-                  ? 'border-[#FCA5A5] bg-[#FEF2F2]'
-                  : progress.status === 'improved'
-                    ? 'border-[#86EFAC] bg-[#F0FDF4]'
-                    : 'border-[#BAE6FD] bg-[#F2FAFF]'
-              }`}
-            >
+            {/* Progress Insight */}
+            <div className="cream-panel p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#153152]">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#33302C]">
                   {progress.status === 'worsened' ? (
-                    <AlertTriangle className="h-5 w-5 text-[#DC2626]" />
+                    <AlertTriangle className="h-4.5 w-4.5 text-[#A85555]" strokeWidth={1.7} />
                   ) : progress.status === 'improved' ? (
-                    <TrendingDown className="h-5 w-5 text-[#16A34A]" />
+                    <TrendingDown className="h-4.5 w-4.5 text-[#3D634B]" strokeWidth={1.7} />
                   ) : (
-                    <TrendingUp className="h-5 w-5 text-[#0284C7]" />
+                    <TrendingUp className="h-4.5 w-4.5 text-[#3D687A]" strokeWidth={1.7} />
                   )}
                   <span>{progress.headline}</span>
                 </div>
-                <p className="text-xs sm:text-sm leading-relaxed text-[#3B5570]">
-                  <strong>方案调整建议：</strong>
-                  {progress.adjustmentAdvice}
-                </p>
+                <p className="text-xs leading-relaxed text-[#726C63]">{progress.adjustmentAdvice}</p>
               </div>
 
               <button
                 type="button"
                 onClick={() => startStageAssessment(suggestNextStage(ndiHistory))}
-                className="btn-orange shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-3 text-xs sm:text-sm font-extrabold cursor-pointer"
+                className="btn-soft-butter shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold cursor-pointer"
               >
-                <PlusCircle className="h-4 w-4" />
-                <span>开启「{FOLLOW_UP_STAGE_META[suggestNextStage(ndiHistory)].shortLabel}」复评</span>
+                <PlusCircle className="h-4 w-4" strokeWidth={1.7} />
+                <span>发起「{FOLLOW_UP_STAGE_META[suggestNextStage(ndiHistory)].shortLabel}」复评</span>
               </button>
             </div>
 
-            {/* 1 / 3 / 6 Month Follow-up Milestone Stepper */}
-            <div className="space-y-2.5">
-              <div className="text-sm font-extrabold text-[#153152]">
-                长期随访节点规划（点击任意节点发起对应周期复评）
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                {MILESTONE_STAGES.map((stage) => {
-                  const meta = FOLLOW_UP_STAGE_META[stage];
-                  const matchedRecord = ndiHistory.find((h) => h.followUpStage === stage);
-                  return (
-                    <button
-                      key={stage}
-                      type="button"
-                      onClick={() => startStageAssessment(stage)}
-                      className={`rounded-2xl border-2 p-3 text-left transition cursor-pointer ${
-                        matchedRecord
-                          ? 'border-[#0284C7] bg-[#F0F9FF] hover:bg-[#E0F2FE]'
-                          : 'border-dashed border-[#B6D6EC] bg-white hover:border-[#F97316] hover:bg-[#FFF8F1]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-extrabold text-[#153152]">
-                          {meta.shortLabel}
-                        </span>
-                        {matchedRecord ? (
-                          <CheckCircle2 className="h-4 w-4 text-[#0284C7]" />
-                        ) : (
-                          <span className="text-[10px] font-bold text-[#EA580C]">待随访</span>
-                        )}
-                      </div>
-                      {matchedRecord ? (
-                        <div className="mt-1.5 space-y-0.5 tabular-nums">
-                          <div className="text-base font-extrabold text-[#0284C7]">
-                            {matchedRecord.equivalentScore50} 分
-                          </div>
-                          <div className="text-[10px] text-[#526E8A]">
-                            {matchedRecord.levelLabel} · {formatDate(matchedRecord.timestamp)}
-                          </div>
-                        </div>
+            {/* 1/3/6 Month Milestone Pills */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              {MILESTONE_STAGES.map((stage) => {
+                const meta = FOLLOW_UP_STAGE_META[stage];
+                const rec = ndiHistory.find((h) => h.followUpStage === stage);
+                return (
+                  <button
+                    key={stage}
+                    type="button"
+                    onClick={() => startStageAssessment(stage)}
+                    className={`rounded-2xl border p-3 text-left transition cursor-pointer ${
+                      rec
+                        ? 'border-[#CBE0EB] bg-[#F2F8FB]'
+                        : 'border-dashed border-[#DFD8CC] bg-[#FAF8F4] hover:bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-[#33302C]">{meta.shortLabel}</span>
+                      {rec ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#4C7C8F]" strokeWidth={1.8} />
                       ) : (
-                        <div className="mt-1.5 text-[11px] text-[#6B849D] leading-snug">
-                          点击开启本周期复评问卷
-                        </div>
+                        <span className="text-[10px] text-[#9E978C]">待评</span>
                       )}
-                    </button>
-                  );
-                })}
-              </div>
+                    </div>
+                    {rec ? (
+                      <div className="mt-1.5 tabular-nums">
+                        <div className="text-base font-semibold text-[#2F5B6D]">
+                          {rec.equivalentScore50} 分
+                        </div>
+                        <div className="text-[10px] text-[#8E877C]">{formatDate(rec.timestamp)}</div>
+                      </div>
+                    ) : (
+                      <div className="mt-1.5 text-[11px] text-[#9E978C]">点此复评</div>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* SVG Improvement Trend Chart */}
             {renderTrendChart()}
 
-            {/* Latest Result Quick View */}
             {latestNDI && (
-              <div className="pt-2 border-t border-[#DCEBF7]">
+              <div className="pt-2 border-t border-[#EFEAE0]">
                 <NDIResultView
                   result={latestNDI}
                   profile={profile}
@@ -414,86 +350,28 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
               </div>
             )}
 
-            {/* Historical Training & VAS Log */}
-            <div className="space-y-3 pt-4 border-t border-[#DCEBF7]">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-extrabold text-[#153152]">
-                  <Activity className="h-4.5 w-4.5 text-[#0284C7]" />
-                  <span>近期训练打卡与 VAS 疼痛自评日志（{trainingHistory.length} 条）</span>
+            {/* Compact Training Log */}
+            {trainingHistory.length > 0 && (
+              <div className="space-y-2.5 pt-4 border-t border-[#EFEAE0]">
+                <div className="flex items-center gap-1.5 text-sm font-semibold text-[#33302C]">
+                  <Activity className="h-4 w-4 text-[#4C7C8F]" strokeWidth={1.7} />
+                  <span>近期训练记录（{trainingHistory.length}）</span>
                 </div>
-                <span className="text-[11px] text-[#647E99] tabular-nums">
-                  编号：{account.participantId}
-                </span>
-              </div>
-
-              {trainingHistory.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[#C6E1F3] bg-[#F8FCFF] p-5 text-center text-xs text-[#647E99]">
-                  完成麦肯基序列训练后，您的完成率、总时长与 VAS 0—10 疼痛自评记录会自动汇集在这里。
-                </div>
-              ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {trainingHistory.slice(0, 8).map((rec) => {
-                    const vas = describeVAS(rec.vasScore);
-                    return (
-                      <div
-                        key={rec.id}
-                        className="rounded-xl border border-[#CEE4F4] bg-[#FAFDFE] p-3.5 space-y-1.5 text-xs"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-extrabold text-[#153152]">
-                            {rec.type === 'mckenzie' ? '麦肯基坐位临床序列' : '日常颈椎微活动'}
-                          </span>
-                          <span className="text-[11px] text-[#6E869E] tabular-nums">
-                            {formatDate(rec.timestamp)}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 tabular-nums text-[#3F5C79]">
-                          <span>完成率 {rec.completionRate}%</span>
-                          <span>•</span>
-                          <span>时长 {formatDuration(rec.durationSec)}</span>
-                          <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${vas.colorClass}`}>
-                            VAS {rec.vasScore}/10
-                          </span>
-                        </div>
-                        {rec.note && <div className="text-[11px] text-[#607A94]">备注：{rec.note}</div>}
+                  {trainingHistory.slice(0, 6).map((rec) => (
+                    <div
+                      key={rec.id}
+                      className="rounded-2xl bg-[#FAF8F4] border border-[#EFEAE0] px-4 py-3 text-xs space-y-1"
+                    >
+                      <div className="flex justify-between text-[#33302C] font-medium">
+                        <span>{rec.type === 'mckenzie' ? '麦肯基坐位序列' : '日常护颈活动'}</span>
+                        <span className="text-[#9E978C] tabular-nums">{formatDate(rec.timestamp)}</span>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* All Historical NDI Records Table */}
-            {ndiHistory.length > 0 && (
-              <div className="space-y-2.5 pt-2 border-t border-[#DCEBF7]">
-                <div className="flex items-center gap-2 text-sm font-extrabold text-[#153152]">
-                  <ClipboardCheck className="h-4.5 w-4.5 text-[#EA580C]" />
-                  <span>全部 NDI 随访评估明细（{ndiHistory.length} 期）</span>
-                </div>
-                <div className="space-y-2">
-                  {ndiHistory.map((item) => {
-                    const g = NDI_LEVEL_GUIDANCE[item.level];
-                    const st = FOLLOW_UP_STAGE_META[item.followUpStage || 'baseline'];
-                    return (
-                      <div
-                        key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CEE4F4] bg-white px-4 py-3 text-xs"
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-lg bg-[#E0F2FE] px-2 py-0.5 font-bold text-[#0369A1]">
-                            {st.shortLabel}
-                          </span>
-                          <span className={`rounded-full border px-2.5 py-0.5 font-bold ${g.badgeColor}`}>
-                            {item.levelLabel}
-                          </span>
-                          <span className="text-[#647E99] tabular-nums">{formatDate(item.timestamp)}</span>
-                        </div>
-                        <div className="font-bold text-[#153152] tabular-nums">
-                          标准分 {item.equivalentScore50}/50 · 受损指数 {item.percentage}%（实答 {item.answeredCount} 题）
-                        </div>
+                      <div className="text-[#7A746B] tabular-nums">
+                        完成率 {rec.completionRate}% · 时长 {formatDuration(rec.durationSec)} · 疼痛自评 VAS {rec.vasScore}/10
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

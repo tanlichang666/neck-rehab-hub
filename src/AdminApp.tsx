@@ -447,36 +447,33 @@ export function AdminApp() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Sky-Blue & Orange Admin Header */}
-      <header className="sticky top-0 z-40 border-b-2 border-[#B9DCF2] bg-white/95 backdrop-blur-md shadow-[0_4px_16px_rgba(14,116,179,0.06)]">
-        <div className="mx-auto max-w-5xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#1E3A5F] bg-gradient-to-br from-[#38BDF8] to-[#0284C7] text-white">
-              <Stethoscope className="h-5 w-5" />
+      {/* Soft INS Cream Admin Header */}
+      <header className="sticky top-0 z-40 border-b border-[#EAE4D8] bg-[#FAF8F4]/95 backdrop-blur-md">
+        <div className="mx-auto max-w-5xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#DCEBF2] text-[#2F5B6D]">
+              <Stethoscope className="h-4.5 w-4.5" strokeWidth={1.7} />
             </div>
             <div>
               <div className="flex items-baseline gap-2 leading-none">
-                <span className="font-display-art text-xl font-bold">
-                  <span className="brand-orange-grad">颈</span>
-                  <span className="brand-blue-grad">享安康</span>
-                </span>
-                <span className="text-sm font-extrabold text-[#153152]">· 内容与资料上传后台</span>
+                <span className="font-editorial text-xl font-semibold text-[#2F2C28]">颈享安康</span>
+                <span className="text-xs text-[#7A746B]">资料上传后台</span>
               </div>
-              <div className="mt-0.5 text-[11px] text-[#5C7691]">
-                团队专用 · 挂载广医五院公众号推文、视频号科普、课题 PPT 与研究资料
+              <div className="mt-0.5 text-[11px] text-[#9E978C]">
+                广医五院公众号推文 · 视频号科普 · 课题 PPT 发布台
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium ${
                 cloudConnected
-                  ? 'border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]'
-                  : 'border-[#FDBA74] bg-[#FFF7ED] text-[#C2410C]'
+                  ? 'bg-[#E3EDE6] text-[#3D634B]'
+                  : 'bg-[#F4E6CC] text-[#6A4F29]'
               }`}
             >
-              {cloudConnected ? <Cloud className="h-3.5 w-3.5" /> : <CloudOff className="h-3.5 w-3.5" />}
+              {cloudConnected ? <Cloud className="h-3.5 w-3.5" strokeWidth={1.7} /> : <CloudOff className="h-3.5 w-3.5" strokeWidth={1.7} />}
               <span>{cloudConnected ? '云端直连已就绪' : '本机预览模式'}</span>
             </span>
 
@@ -484,10 +481,10 @@ export function AdminApp() {
               href="./index.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-orange inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-extrabold"
+              className="btn-soft-blue inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold"
             >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>打开对外展示前端 ↗</span>
+              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <span>打开展示前端</span>
             </a>
           </div>
         </div>
@@ -514,7 +511,7 @@ export function AdminApp() {
         )}
 
         {/* SECTION 1: CLOUD SYNC CONFIG */}
-        <section className="sketch-card p-5 sm:p-6 space-y-4">
+        <section className="cream-card p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <KeyRound className="h-5 w-5 text-[#0284C7]" />
@@ -601,7 +598,7 @@ export function AdminApp() {
                   type="button"
                   disabled={verifying}
                   onClick={() => void handleVerifyAndSave()}
-                  className="btn-sky shrink-0 px-4 py-2 text-xs font-extrabold cursor-pointer"
+                  className="btn-soft-blue shrink-0 px-4 py-2 text-xs font-semibold cursor-pointer"
                 >
                   {verifying ? '验证中...' : '验证并连接'}
                 </button>
@@ -621,7 +618,7 @@ export function AdminApp() {
         </section>
 
         {/* SECTION 2: UPLOAD HOSPITAL POSTS / VIDEOS / PPTs */}
-        <section className="sketch-card p-5 sm:p-7 space-y-5">
+        <section className="cream-card p-6 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-extrabold text-[#153152]">
@@ -831,7 +828,7 @@ export function AdminApp() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-orange inline-flex items-center gap-2 px-6 py-3 text-sm sm:text-base font-extrabold cursor-pointer disabled:opacity-60"
+                className="btn-soft-butter inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
                 <UploadCloud className="h-4.5 w-4.5" />
                 <span>
@@ -847,7 +844,7 @@ export function AdminApp() {
         </section>
 
         {/* SECTION 3: MANAGE PUBLISHED ITEMS & ANNOUNCEMENT */}
-        <section className="sketch-card p-5 sm:p-6 space-y-5">
+        <section className="cream-card p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-extrabold text-[#153152]">
