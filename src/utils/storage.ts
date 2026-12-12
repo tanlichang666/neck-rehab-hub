@@ -1,6 +1,8 @@
 import {
+  CheckInRecord,
   NDIAssessmentResult,
   PatientAccount,
+  ReminderSettings,
   TrainingSessionRecord,
   UserProfile,
 } from '../types/clinical';
@@ -148,6 +150,55 @@ export function appendTrainingSession(
   const list = [record, ...loadTrainingHistory(accountKey)].slice(0, 120);
   safeWrite(scopedKey(accountKey, 'training'), list);
   return list;
+}
+
+export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = {
+  enabled: false,
+  frequency: 'daily',
+  timeOfDay: '10:30',
+  followUpReminder: true,
+};
+
+export function loadReminderSettings(accountKey: string): ReminderSettings {
+  return {
+    ...DEFAULT_REMINDER_SETTINGS,
+    ...safeRead<Partial<ReminderSettings>>(scopedKey(accountKey, 'reminder'), {}),
+  };
+}
+
+export function saveReminderSettings(accountKey: string, settings: ReminderSettings): void {
+  safeWrite(scopedKey(accountKey, 'reminder'), settings);
+}
+
+export function getTodayDateStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+}
+
+export function loadCheckIns(accountKey: string): CheckInRecord[] {
+  return safeRead<CheckInRecord[]>(scopedKey(accountKey, 'checkins'), []);
+}
+
+export function recordTodayCheckIn(
+  accountKey: string,
+  activity: 'mckenzie' | 'starfighter' | 'manual' | 'ndi'
+): CheckInRecord[] {
+  const today = getTodayDateStr();
+  const list = loadCheckIns(accountKey);
+  const existing = list.find((c) => c.date === today);
+  let next: CheckInRecord[];
+  if (existing) {
+    const acts = existing.activities.includes(activity)
+      ? existing.activities
+      : [...existing.activities, activity];
+    next = list.map((c) => (c.date === today ? { ...c, activities: acts } : c));
+  } else {
+    next = [{ date: today, activities: [activity] }, ...list].slice(0, 180);
+  }
+  safeWrite(scopedKey(accountKey, 'checkins'), next);
+  return next;
 }
 
 export function clearUserLocalData(accountKey: string): void {

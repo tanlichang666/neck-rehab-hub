@@ -1,46 +1,62 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Activity,
-  CalendarClock,
-  Home,
-  LogOut,
-  Rocket,
-  Stethoscope,
-} from 'lucide-react';
-import { HomeDashboardView, MainTab } from './components/HomeDashboardView';
+import { ChevronLeft } from 'lucide-react';
+import { AppSplashWelcome } from './components/AppSplashWelcome';
+import { BadgesAndCheckInView } from './components/BadgesAndCheckInView';
+import { GamesPickerView } from './components/GamesPickerView';
+import { HospitalVideosView } from './components/HospitalVideosView';
+import { IntakeForm } from './components/IntakeForm';
 import { McKenzieHubModule } from './components/McKenzieHubModule';
+import { MinimalAppHome } from './components/MinimalAppHome';
+import { MinimalResultCard } from './components/MinimalResultCard';
 import { NDIFollowUpHub } from './components/NDIFollowUpHub';
-import { PatientLoginView } from './components/PatientLoginView';
+import { NDIQuiz } from './components/NDIQuiz';
+import { RedFlagBlockView } from './components/RedFlagBlockView';
+import { ReminderSettingsView } from './components/ReminderSettingsView';
 import { StarfighterArcadeView } from './components/StarfighterArcadeView';
 import {
+  CheckInRecord,
   NDIAssessmentResult,
   PatientAccount,
+  ReminderSettings,
   TrainingSessionRecord,
   UserProfile,
 } from './types/clinical';
 import { MaterialsManifest } from './types/materials';
 import { EMPTY_MANIFEST, fetchPublicManifest } from './utils/githubMaterials';
+import { calmAudio } from './utils/sound';
 import {
   appendNDIResult,
   appendTrainingSession,
+  DEFAULT_REMINDER_SETTINGS,
   EMPTY_PROFILE,
   loadAllAccounts,
+  loadCheckIns,
   loadCurrentAccount,
   loadNDIHistory,
   loadProfile,
+  loadReminderSettings,
   loadTrainingHistory,
   loginOrCreateAccount,
   logoutAccount,
+  recordTodayCheckIn,
   saveProfile,
+  saveReminderSettings,
 } from './utils/storage';
 
-function readTabFromHash(): MainTab {
-  const h = window.location.hash.replace(/^#\/?/, '').toLowerCase();
-  if (h === 'ndi' || h === 'followup' || h === 'ndi_followup') return 'ndi_followup';
-  if (h === 'mckenzie') return 'mckenzie';
-  if (h === 'starfighter') return 'starfighter';
-  return 'home';
-}
+type AppScreen =
+  | 'splash'
+  | 'onboard_intake'
+  | 'onboard_redflag'
+  | 'onboard_ndi'
+  | 'onboard_result'
+  | 'reminders'
+  | 'home'
+  | 'games'
+  | 'mckenzie'
+  | 'starfighter'
+  | 'videos'
+  | 'badges'
+  | 'followup';
 
 export function App() {
   const [account, setAccount] = useState<PatientAccount | null>(() => loadCurrentAccount());
@@ -57,14 +73,21 @@ export function App() {
   const [trainingHistory, setTrainingHistory] = useState<TrainingSessionRecord[]>(() =>
     account ? loadTrainingHistory(account.accountKey) : []
   );
+  const [checkIns, setCheckIns] = useState<CheckInRecord[]>(() =>
+    account ? loadCheckIns(account.accountKey) : []
+  );
+  const [reminder, setReminder] = useState<ReminderSettings>(() =>
+    account ? loadReminderSettings(account.accountKey) : DEFAULT_REMINDER_SETTINGS
+  );
 
-  const [tab, setTab] = useState<MainTab>(() => {
+  const [screen, setScreen] = useState<AppScreen>(() => {
     const acc = loadCurrentAccount();
-    if (!acc) return 'home';
-    const history = loadNDIHistory(acc.accountKey);
-    // First-time logged-in user without baseline NDI goes straight into assessment to get matched plan!
-    if (history.length === 0) return 'ndi_followup';
-    return readTabFromHash();
+    if (!acc) return 'splash';
+    const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+    if (hash === 'ndi') return 'followup';
+    if (hash === 'videos') return 'videos';
+    if (hash === 'games') return 'games';
+    return 'home';
   });
 
   const [manifest, setManifest] = useState<MaterialsManifest>(EMPTY_MANIFEST);
@@ -86,46 +109,36 @@ export function App() {
     void refreshMaterials();
   }, [refreshMaterials]);
 
-  useEffect(() => {
-    const onHash = () => {
-      if (account) setTab(readTabFromHash());
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, [account]);
-
-  const navigate = (next: MainTab) => {
-    setTab(next);
-    const hashMap: Record<MainTab, string> = {
-      home: '',
-      ndi_followup: '#ndi',
-      mckenzie: '#mckenzie',
-      starfighter: '#starfighter',
-    };
-    const targetHash = hashMap[next];
-    if (window.location.hash !== targetHash) {
-      window.history.replaceState(null, '', targetHash || window.location.pathname);
-    }
+  const go = (next: AppScreen) => {
+    setScreen(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLogin = (accountKey: string, displayName: string, consentAccepted: boolean) => {
-    const loggedIn = loginOrCreateAccount(accountKey, displayName, consentAccepted);
-    setAccount(loggedIn);
+  // Automatic New-User Onboarding Entry (Splash -> Basic+RedFlags -> NDI -> Minimal Result -> Reminders -> Home)
+  const handleEnterFromSplash = (
+    accountKey: string,
+    displayName: string,
+    goStraightToHome: boolean
+  ) => {
+    const acc = loginOrCreateAccount(accountKey, displayName, true);
+    setAccount(acc);
     setExistingAccounts(loadAllAccounts());
 
-    const loadedProfile = loadProfile(loggedIn.accountKey);
-    const loadedNDI = loadNDIHistory(loggedIn.accountKey);
-    const loadedTrain = loadTrainingHistory(loggedIn.accountKey);
-    setProfile(loadedProfile);
-    setNdiHistory(loadedNDI);
-    setTrainingHistory(loadedTrain);
+    const p = loadProfile(acc.accountKey);
+    const n = loadNDIHistory(acc.accountKey);
+    const t = loadTrainingHistory(acc.accountKey);
+    const c = loadCheckIns(acc.accountKey);
+    const r = loadReminderSettings(acc.accountKey);
+    setProfile(p);
+    setNdiHistory(n);
+    setTrainingHistory(t);
+    setCheckIns(c);
+    setReminder(r);
 
-    // Core closed loop: first-time patient fills discomfort + NDI assessment first to get tailored plan!
-    if (loadedNDI.length === 0) {
-      navigate('ndi_followup');
+    if (goStraightToHome || n.length > 0) {
+      go('home');
     } else {
-      navigate('home');
+      go('onboard_intake');
     }
   };
 
@@ -135,8 +148,9 @@ export function App() {
     setProfile(EMPTY_PROFILE);
     setNdiHistory([]);
     setTrainingHistory([]);
+    setCheckIns([]);
     setExistingAccounts(loadAllAccounts());
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    go('splash');
   };
 
   const handleUpdateProfile = (next: UserProfile) => {
@@ -145,172 +159,219 @@ export function App() {
     saveProfile(account.accountKey, next);
   };
 
-  const handleCompleteNDI = (result: NDIAssessmentResult) => {
+  const handleCompleteOnboardingNDI = (result: NDIAssessmentResult) => {
     if (!account) return;
-    const updated = appendNDIResult(account.accountKey, result);
-    setNdiHistory(updated);
+    setNdiHistory(appendNDIResult(account.accountKey, result));
+    setCheckIns(recordTodayCheckIn(account.accountKey, 'ndi'));
+    go('onboard_result');
+  };
+
+  const handleCompleteFollowUpNDI = (result: NDIAssessmentResult) => {
+    if (!account) return;
+    setNdiHistory(appendNDIResult(account.accountKey, result));
+    setCheckIns(recordTodayCheckIn(account.accountKey, 'ndi'));
   };
 
   const handleSaveTraining = (record: TrainingSessionRecord) => {
     if (!account) return;
-    const updated = appendTrainingSession(account.accountKey, record);
-    setTrainingHistory(updated);
+    setTrainingHistory(appendTrainingSession(account.accountKey, record));
+    if (!record.stoppedEarlyForDiscomfort) {
+      setCheckIns(recordTodayCheckIn(account.accountKey, 'mckenzie'));
+    }
   };
 
-  const navItems: { id: MainTab; label: string; icon: typeof Home }[] = [
-    { id: 'home', label: '康复主页', icon: Home },
-    { id: 'ndi_followup', label: 'NDI 长期随访', icon: CalendarClock },
-    { id: 'starfighter', label: '星际护颈战机', icon: Rocket },
-    { id: 'mckenzie', label: '麦肯基训练', icon: Activity },
-  ];
+  const handleEnterStarfighter = () => {
+    if (account) {
+      setCheckIns(recordTodayCheckIn(account.accountKey, 'starfighter'));
+    }
+    go('starfighter');
+  };
+
+  const handleManualCheckInToday = () => {
+    if (!account) return;
+    setCheckIns(recordTodayCheckIn(account.accountKey, 'manual'));
+    calmAudio.playNodeComplete();
+  };
+
+  const handleSaveReminder = (next: ReminderSettings) => {
+    if (!account) return;
+    setReminder(next);
+    saveReminderSettings(account.accountKey, next);
+  };
+
+  // Wide container only for full Starfighter game / McKenzie runner / Longitudinal NDI chart;
+  // sleek mobile-APP container (460px) for Splash, Home, Result Card, Reminders, Badges, Games Picker, Videos!
+  const isWideView =
+    screen === 'starfighter' ||
+    screen === 'mckenzie' ||
+    screen === 'followup' ||
+    screen === 'onboard_intake' ||
+    screen === 'onboard_ndi';
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Persistent Sky-Blue & Orange Clinical Header */}
-      <header className="sticky top-0 z-40 border-b-2 border-[#B9DCF2] bg-white/92 backdrop-blur-md shadow-[0_4px_16px_rgba(14,116,179,0.06)]">
-        <div className="mx-auto max-w-5xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <div className="flex items-center justify-between gap-2">
+    <div className="min-h-screen flex items-start justify-center sm:py-5 sm:px-4">
+      <div
+        className={`w-full min-h-screen sm:min-h-[calc(100vh-40px)] bg-gradient-to-b from-[#F4FAFE] via-[#FAFDFE] to-[#EFF8FD] sm:rounded-[34px] sm:border-2 sm:border-[#CBE4F5] sm:shadow-[0_20px_60px_rgba(14,116,179,0.12)] overflow-x-hidden transition-all duration-300 ${
+          isWideView ? 'max-w-3xl' : 'max-w-[460px]'
+        }`}
+      >
+        {screen === 'splash' && (
+          <AppSplashWelcome
+            existingAccounts={existingAccounts}
+            onEnterAndTest={handleEnterFromSplash}
+          />
+        )}
+
+        {screen === 'onboard_intake' && (
+          <div className="p-5 sm:p-7">
+            <IntakeForm
+              initialProfile={profile}
+              isFirstTime
+              onBack={() => go('home')}
+              onPassToNDI={(p) => {
+                handleUpdateProfile(p);
+                go('onboard_ndi');
+              }}
+              onRedFlagTriggered={(p) => {
+                handleUpdateProfile(p);
+                go('onboard_redflag');
+              }}
+            />
+          </div>
+        )}
+
+        {screen === 'onboard_redflag' && (
+          <div className="p-5 sm:p-7">
+            <RedFlagBlockView
+              profile={profile}
+              onEditIntake={() => go('onboard_intake')}
+              onGoHome={() => go('home')}
+            />
+          </div>
+        )}
+
+        {screen === 'onboard_ndi' && (
+          <div className="p-5 sm:p-7">
+            <NDIQuiz
+              profile={profile}
+              followUpStage="baseline"
+              onBackToIntake={() => go('onboard_intake')}
+              onComplete={handleCompleteOnboardingNDI}
+            />
+          </div>
+        )}
+
+        {screen === 'onboard_result' && latestNDI && (
+          <MinimalResultCard
+            result={latestNDI}
+            onOpenReminderSetup={() => go('reminders')}
+            onGoHome={() => go('home')}
+          />
+        )}
+
+        {screen === 'reminders' && (
+          <ReminderSettingsView
+            settings={reminder}
+            onSave={handleSaveReminder}
+            onBack={() => go('home')}
+          />
+        )}
+
+        {screen === 'home' && account && (
+          <MinimalAppHome
+            account={account}
+            profile={profile}
+            latestNDI={latestNDI}
+            checkIns={checkIns}
+            reminder={reminder}
+            promoCount={manifest.items.length}
+            onOpenNDIFollowUp={() => go(latestNDI ? 'followup' : 'onboard_intake')}
+            onOpenGames={() => go('games')}
+            onOpenVideos={() => go('videos')}
+            onOpenBadges={() => go('badges')}
+            onOpenReminder={() => go('reminders')}
+            onLogout={handleLogout}
+          />
+        )}
+
+        {screen === 'games' && (
+          <GamesPickerView
+            profile={profile}
+            latestNDI={latestNDI}
+            onStartStarfighter={handleEnterStarfighter}
+            onStartMcKenzie={() => go('mckenzie')}
+            onGoNDI={() => go('followup')}
+            onBack={() => go('home')}
+          />
+        )}
+
+        {screen === 'mckenzie' && (
+          <div className="p-4 sm:p-6">
+            <McKenzieHubModule
+              profile={profile}
+              latestNDI={latestNDI}
+              onSessionSaved={handleSaveTraining}
+              onGoNDI={() => go('followup')}
+              onGoHome={() => go('home')}
+            />
+          </div>
+        )}
+
+        {screen === 'starfighter' && (
+          <div className="p-4 sm:p-6">
+            <StarfighterArcadeView
+              profile={profile}
+              latestNDI={latestNDI}
+              onGoNDI={() => go('followup')}
+              onGoHome={() => go('home')}
+            />
+          </div>
+        )}
+
+        {screen === 'videos' && (
+          <HospitalVideosView
+            manifest={manifest}
+            latestNDI={latestNDI}
+            loading={loadingManifest}
+            onRefresh={() => void refreshMaterials()}
+            onBack={() => go('home')}
+          />
+        )}
+
+        {screen === 'badges' && (
+          <BadgesAndCheckInView
+            checkIns={checkIns}
+            ndiHistory={ndiHistory}
+            trainingHistory={trainingHistory}
+            onManualCheckInToday={handleManualCheckInToday}
+            onBack={() => go('home')}
+          />
+        )}
+
+        {screen === 'followup' && account && (
+          <div className="p-4 sm:p-6 space-y-4">
             <button
               type="button"
-              onClick={() => account && navigate('home')}
-              className="flex items-center gap-2.5 text-left cursor-pointer"
+              onClick={() => go('home')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#B9DCF2] bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#153152] hover:bg-[#E0F2FE] cursor-pointer"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#1E3A5F] bg-gradient-to-br from-[#38BDF8] to-[#0284C7] text-white shadow-[2px_2px_0_#1E3A5F]">
-                <Stethoscope className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="flex items-baseline gap-1.5 leading-none">
-                  <span className="font-display-art text-xl font-bold">
-                    <span className="brand-orange-grad">颈</span>
-                    <span className="brand-blue-grad">享安康</span>
-                  </span>
-                  <span className="hidden sm:inline rounded-md bg-[#E0F2FE] px-1.5 py-0.5 text-[10px] font-extrabold text-[#0369A1]">
-                    广医五院康复宣教协同
-                  </span>
-                </div>
-                <div className="mt-0.5 text-[11px] font-medium text-[#5C7691]">
-                  评估分层 · 康复小游戏 · 1/3/6月随访
-                </div>
-              </div>
+              <ChevronLeft className="h-4 w-4" />
+              <span>返回首页</span>
             </button>
-
-            {account && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="sm:hidden inline-flex items-center gap-1 rounded-xl border border-[#C6E2F5] bg-[#F2FAFF] px-2.5 py-1.5 text-[11px] font-bold text-[#355575] cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>切换账号</span>
-              </button>
-            )}
+            <NDIFollowUpHub
+              account={account}
+              profile={profile}
+              ndiHistory={ndiHistory}
+              trainingHistory={trainingHistory}
+              onUpdateProfile={handleUpdateProfile}
+              onCompleteNDI={handleCompleteFollowUpNDI}
+              onGoHome={() => go('home')}
+              onGoMcKenzie={() => go('mckenzie')}
+              onGoStarfighter={handleEnterStarfighter}
+            />
           </div>
-
-          {account && (
-            <nav className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = tab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigate(item.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                      active
-                        ? 'border-[#1E3A5F] bg-[#0284C7] text-white shadow-[2px_2px_0_#1E3A5F]'
-                        : 'border-[#CEE5F6] bg-[#F5FAFE] text-[#284768] hover:border-[#0284C7] hover:bg-white'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                title={`当前：${account.displayName} (${account.participantId})`}
-                className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#FDBA74] bg-[#FFF7ED] px-2.5 py-1.5 text-xs font-bold text-[#C2410C] hover:bg-[#FFEDD5] cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>{account.displayName} · 切换</span>
-              </button>
-            </nav>
-          )}
-        </div>
-      </header>
-
-      {/* Main View Router */}
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 sm:pt-7">
-        {!account ? (
-          <PatientLoginView existingAccounts={existingAccounts} onLogin={handleLogin} />
-        ) : (
-          <>
-            {tab === 'home' && (
-              <HomeDashboardView
-                account={account}
-                profile={profile}
-                ndiHistory={ndiHistory}
-                trainingHistory={trainingHistory}
-                manifest={manifest}
-                loadingManifest={loadingManifest}
-                onRefreshManifest={() => void refreshMaterials()}
-                onNavigate={navigate}
-              />
-            )}
-
-            {tab === 'ndi_followup' && (
-              <div className="mx-auto max-w-4xl">
-                <NDIFollowUpHub
-                  account={account}
-                  profile={profile}
-                  ndiHistory={ndiHistory}
-                  trainingHistory={trainingHistory}
-                  startInBaselineFlow={ndiHistory.length === 0}
-                  onUpdateProfile={handleUpdateProfile}
-                  onCompleteNDI={handleCompleteNDI}
-                  onGoHome={() => navigate('home')}
-                  onGoMcKenzie={() => navigate('mckenzie')}
-                  onGoStarfighter={() => navigate('starfighter')}
-                />
-              </div>
-            )}
-
-            {tab === 'mckenzie' && (
-              <div className="mx-auto max-w-3xl">
-                <McKenzieHubModule
-                  profile={profile}
-                  latestNDI={latestNDI}
-                  onSessionSaved={handleSaveTraining}
-                  onGoNDI={() => navigate('ndi_followup')}
-                  onGoHome={() => navigate('home')}
-                />
-              </div>
-            )}
-
-            {tab === 'starfighter' && (
-              <div className="mx-auto max-w-4xl">
-                <StarfighterArcadeView
-                  profile={profile}
-                  latestNDI={latestNDI}
-                  onGoNDI={() => navigate('ndi_followup')}
-                  onGoHome={() => navigate('home')}
-                />
-              </div>
-            )}
-          </>
         )}
-      </main>
-
-      {/* Clean Hospital-Blue Footer */}
-      <footer className="border-t border-[#C5E2F5] bg-white/85 py-4 px-4 text-center text-[11px] text-[#5B7590] space-y-1">
-        <div>颈享安康 · 颈椎分层自我管理与长期随访平台 · 广州医科大学附属第五医院康复宣教协同框架</div>
-        <div className="text-[#7B93AB]">
-          产品文案统一为“自我管理分层建议”，不做临床诊断、不承诺疗效 · 首次登录知情同意与去标识化本地记录
-        </div>
-      </footer>
+      </div>
     </div>
   );
 }

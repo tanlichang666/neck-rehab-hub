@@ -183,6 +183,18 @@ export interface TrainingSessionRecord {
   note?: string;
 }
 
+export interface ReminderSettings {
+  enabled: boolean;
+  frequency: 'daily' | 'every_2h' | 'three_per_week' | 'off';
+  timeOfDay: string; // e.g. '10:30'
+  followUpReminder: boolean; // 1/3/6月随访提醒
+}
+
+export interface CheckInRecord {
+  date: string; // YYYY-MM-DD
+  activities: ('mckenzie' | 'starfighter' | 'manual' | 'ndi')[];
+}
+
 export const DISCOMFORT_AREA_OPTIONS = [
   '后颈部酸胀僵硬',
   '枕下牵拉或伴头痛',
