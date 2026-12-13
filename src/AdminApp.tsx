@@ -53,11 +53,20 @@ import {
 
 function inferCategoryFromFile(fileName: string): MaterialCategory {
   const lower = fileName.toLowerCase();
-  if (lower.endsWith('.ppt') || lower.endsWith('.pptx') || lower.endsWith('.key')) return 'ppt';
   if (/\.(mp4|mov|webm)$/i.test(lower)) return 'wechat_video';
   if (lower.endsWith('.pdf') || lower.endsWith('.doc') || lower.endsWith('.docx')) return 'clinical';
   return 'other';
 }
+
+const ADMIN_VISIBLE_CATEGORIES: MaterialCategory[] = [
+  'wechat_video',
+  'wechat_article',
+  'neck_education',
+  'mckenzie_tips',
+  'office_relax',
+  'clinical',
+  'other',
+];
 
 function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -212,12 +221,12 @@ export function AdminApp() {
     setActionBanner(null);
 
     if (!title.trim()) {
-      setActionBanner({ type: 'err', text: '请填写展示标题（例如：广医五院科普推文 / 大创答辩 PPT）' });
+      setActionBanner({ type: 'err', text: '请填写展示标题（例如：广医附五院康复有细节 / 公众号科普推文）' });
       return;
     }
 
     if (uploadTab === 'file' && !selectedFile) {
-      setActionBanner({ type: 'err', text: '请先拖拽或选择要上传的本地文件（PPT / PDF / 视频 / 图片）' });
+      setActionBanner({ type: 'err', text: '请先拖拽或选择要上传的本地文件（MP4 视频 / PDF / 海报图片）' });
       return;
     }
 
@@ -370,7 +379,7 @@ export function AdminApp() {
         } else if (uploadTab === 'file' && selectedFile) {
           if (selectedFile.size > 3.5 * 1024 * 1024) {
             throw new Error(
-              '本机预览模式单文件限制 ≤ 3.5 MB；请在上方连接 GitHub 密钥即可直接上传最大 24 MB 的 PPT/视频并同步给全网访客！'
+              '本机预览模式单文件限制 ≤ 3.5 MB；请在上方连接 GitHub 密钥即可直接上传最大 24 MB 的视频/资料并同步给全网访客！'
             );
           }
           const dataUrl = await fileToDataUrl(selectedFile);
@@ -553,7 +562,7 @@ export function AdminApp() {
                 <span className="text-xs font-medium text-[#625F58]">资料上传后台</span>
               </div>
               <div className="mt-0.5 text-[11px] text-[#989389]">
-                广医五院公众号推文 · 视频号科普 · 课题 PPT 发布台
+                广医五院视频号科普 · 公众号推文 · 康复宣教资料发布台
               </div>
             </div>
           </div>
@@ -624,7 +633,7 @@ export function AdminApp() {
 
           {showTokenGuide && (
             <div className="rounded-2xl bg-[#F2EFE5] p-4 text-xs leading-relaxed text-[#4C4943] space-y-1.5">
-              <div className="font-bold text-[#23495E]">只需管理员生成 1 个仅限本仓库的密钥，发给组员即可共同上传 PPT 与推文：</div>
+              <div className="font-bold text-[#23495E]">只需管理员生成 1 个仅限本仓库的密钥，发给组员即可共同上传视频号卡片与科普推文：</div>
               <p>
                 1. 打开 GitHub Token 创建页：
                 <a
@@ -715,10 +724,10 @@ export function AdminApp() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-[#2B2A27]">
-                第二步：发布广医五院宣教推文 / 视频 / 课题 PPT
+                第二步：发布广医五院视频号卡片 / 公众号推文 / 宣教资料
               </h2>
               <p className="mt-0.5 text-xs sm:text-sm text-[#625F58]">
-                支持挂载广医五院微信公众号推文链接、视频号科普视频链接，或直接拖拽上传 PPTX / PDF / MP4 / 海报图片。
+                支持发布广医附五院微信视频号卡片、挂载公众号推文链接，或直接拖拽上传 MP4 视频 / PDF / 科普海报。
               </p>
             </div>
 
@@ -759,7 +768,7 @@ export function AdminApp() {
                 }`}
               >
                 <FileUp className="h-3.5 w-3.5" />
-                <span>上传本地 MP4 / PPT / PDF</span>
+                <span>上传本地 MP4 / PDF / 海报</span>
               </button>
             </div>
           </div>
@@ -868,7 +877,7 @@ export function AdminApp() {
               >
                 <input
                   type="file"
-                  accept=".ppt,.pptx,.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.gif,.zip,.mp4,.mov"
+                  accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov,.webm"
                   onChange={(e) => handleFileChosen(e.target.files?.[0] ?? null)}
                   className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
                 />
@@ -883,7 +892,7 @@ export function AdminApp() {
                 ) : (
                   <div className="mt-2 space-y-1">
                     <div className="text-sm font-bold text-[#2B2A27]">
-                      点击选择或拖拽 PPT / PDF / MP4 科普视频 / 海报图片到此处
+                      点击选择或拖拽 MP4 科普视频 / PDF / 海报图片到此处
                     </div>
                     <div className="text-xs text-[#8E897F]">
                       云端直传支持单文件最大 24 MB；更大体积视频建议传至视频号/B站/网盘后用左侧「挂载链接」发布
@@ -916,7 +925,7 @@ export function AdminApp() {
                   maxLength={90}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="例如：【广医五院康复科】低头族颈椎自救指南 / 大创中期答辩 PPT"
+                  placeholder="例如：【康复有细节】网球肘诱因与居家康复"
                   className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] px-3.5 py-2.5 text-sm text-[#2B2A27] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
                 />
               </div>
@@ -938,7 +947,7 @@ export function AdminApp() {
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#3F3D38]">所属栏目分类</label>
               <div className="flex flex-wrap gap-2">
-                {(Object.keys(MATERIAL_CATEGORIES) as MaterialCategory[]).map((cat) => {
+                {ADMIN_VISIBLE_CATEGORIES.map((cat) => {
                   const active = category === cat;
                   return (
                     <button
@@ -992,7 +1001,7 @@ export function AdminApp() {
                   maxLength={240}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="简要介绍推文核心要点、视频时长或 PPT 版本信息..."
+                  placeholder="简要介绍视频看点、科普核心要点或适用人群..."
                   className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] px-3.5 py-2 text-sm text-[#2B2A27] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
                 />
               </div>
@@ -1045,7 +1054,7 @@ export function AdminApp() {
                 第三步：已发布宣教与资料管理（共 {allItems.length} 条）
               </h2>
               <p className="text-xs text-[#7D786F]">
-                随时调整前端广医五院宣教栏公告、切换置顶或删除旧版 PPT/推文。
+                随时调整前端广医五院宣教栏公告、切换置顶或删除旧版科普内容。
               </p>
             </div>
             <button

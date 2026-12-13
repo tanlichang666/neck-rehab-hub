@@ -20,8 +20,8 @@ export interface GitHubSyncConfig {
 export const EMPTY_MANIFEST: MaterialsManifest = {
   version: 1,
   updatedAt: new Date().toISOString(),
-  projectTitle: '颈享安康 · 颈椎健康大创课题资料库',
-  announcement: '欢迎浏览课题组答辩 PPT、临床量表参考、科普海报与后续研究资料。',
+  projectTitle: '广医五院康复宣教专栏',
+  announcement: '欢迎浏览广州医科大学附属第五医院视频号科普视频与公众号宣教推文。',
   items: [],
 };
 
