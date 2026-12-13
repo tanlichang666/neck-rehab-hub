@@ -149,12 +149,66 @@ export function formatFileSize(bytes?: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+export function resolveAssetUrl(raw?: string): string {
+  if (!raw) return '';
+  if (raw.startsWith('http') || raw.startsWith('data:')) return raw;
+  const cleanRel = raw.replace(/^\.?\//, '');
+  return `./${cleanRel}`;
+}
+
 export function resolvePublicFileUrl(item: MaterialItem): string {
+  if (item.sourceType === 'wechat_channel') {
+    return item.articleUrl || '';
+  }
   if (item.sourceType === 'link' || item.url.startsWith('http') || item.url.startsWith('data:')) {
     return item.url;
   }
   const cleanRel = item.url.replace(/^\.?\//, '');
   return `./${cleanRel}`;
+}
+
+/**
+ * Client-side lightweight image compressor for video covers & QR codes (keeps uploads fast & <80KB)
+ */
+export async function compressImageFile(file: File, maxDim = 720, quality = 0.82): Promise<File> {
+  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') return file;
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || blob.size >= file.size) {
+            resolve(file);
+            return;
+          }
+          const base = file.name.replace(/\.[^.]+$/, '');
+          const ext = blob.type === 'image/webp' ? '.webp' : '.jpg';
+          resolve(new File([blob], `${base}${ext}`, { type: blob.type }));
+        },
+        'image/webp',
+        quality
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
 }
 
 export function resolveAbsoluteUrlForOfficeViewer(item: MaterialItem): string | null {

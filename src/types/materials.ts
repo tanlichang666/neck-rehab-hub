@@ -24,13 +24,22 @@ export interface MaterialItem {
   uploader: string;
   uploadedAt: string;
   pinned?: boolean;
-  sourceType: 'file' | 'link';
+  /** file: 本地直传文件 | link: 公众号/外部链接 | wechat_channel: 微信视频号免链接引导卡 */
+  sourceType: 'file' | 'link' | 'wechat_channel';
   url: string;
   repoPath?: string;
   fileName?: string;
   fileSize?: number;
   mimeType?: string;
   localOnly?: boolean;
+  /** 微信视频号专属扩展字段（解决视频号无法复制链接/无法下载的痛点） */
+  coverUrl?: string;
+  coverRepoPath?: string;
+  qrCodeUrl?: string;
+  qrCodeRepoPath?: string;
+  channelName?: string;
+  searchKeyword?: string;
+  articleUrl?: string;
 }
 
 export interface MaterialsManifest {

@@ -1,11 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Check,
   ChevronLeft,
+  Copy,
   Download,
   ExternalLink,
   Eye,
   Play,
+  QrCode,
   RefreshCw,
+  Video,
   X,
 } from 'lucide-react';
 import { NDIAssessmentResult } from '../types/clinical';
@@ -17,6 +21,7 @@ import {
 } from '../types/materials';
 import {
   resolveAbsoluteUrlForOfficeViewer,
+  resolveAssetUrl,
   resolvePublicFileUrl,
 } from '../utils/githubMaterials';
 import { HospitalEduBannerArt } from './EditorialIllustrations';
@@ -30,13 +35,13 @@ interface HospitalVideosViewProps {
 }
 
 function isImage(item: MaterialItem): boolean {
-  return /\.(png|jpe?g|gif|webp|svg)$/i.test(item.fileName || item.url);
+  return item.sourceType !== 'wechat_channel' && /\.(png|jpe?g|gif|webp|svg)$/i.test(item.fileName || item.url);
 }
 function isPDF(item: MaterialItem): boolean {
-  return /\.pdf$/i.test(item.fileName || item.url);
+  return item.sourceType !== 'wechat_channel' && /\.pdf$/i.test(item.fileName || item.url);
 }
 function isMP4(item: MaterialItem): boolean {
-  return /\.(mp4|webm|mov)$/i.test(item.fileName || item.url);
+  return item.sourceType !== 'wechat_channel' && /\.(mp4|webm|mov)$/i.test(item.fileName || item.url);
 }
 
 export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
@@ -48,6 +53,8 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
 }) => {
   const [filter, setFilter] = useState<'all' | 'matched' | MaterialCategory>('all');
   const [previewItem, setPreviewItem] = useState<MaterialItem | null>(null);
+  const [channelModalItem, setChannelModalItem] = useState<MaterialItem | null>(null);
+  const [copiedId, setCopiedId] = useState<string>('');
 
   const items = useMemo(() => {
     return manifest.items.filter((item) => {
@@ -59,6 +66,32 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
       return item.category === filter;
     });
   }, [manifest.items, filter, latestNDI]);
+
+  const handleCopyKeyword = async (item: MaterialItem) => {
+    const kw =
+      item.searchKeyword?.trim() ||
+      `${item.channelName || '广医附五院'} ${item.title.replace(/【[^】]+】/g, '').trim()}`;
+    try {
+      await navigator.clipboard.writeText(kw);
+      setCopiedId(item.id);
+      window.setTimeout(() => setCopiedId(''), 2600);
+    } catch {
+      // Fallback for older mobile WebViews
+      const ta = document.createElement('textarea');
+      ta.value = kw;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        setCopiedId(item.id);
+        window.setTimeout(() => setCopiedId(''), 2600);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+  };
 
   return (
     <div className="min-h-[calc(100vh-48px)] px-7 py-7 sm:px-8 space-y-6 pb-12 animate-fade-up">
@@ -83,7 +116,7 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
         </button>
       </div>
 
-      {/* Editorial Warm Oat Header Banner with Zero-Latency Inline SVG */}
+      {/* Editorial Warm Oat Header Banner */}
       <div className="paper-oat px-5 py-4 flex items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#3C6E8A]">
@@ -91,7 +124,7 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
             <span>广州医科大学附属第五医院</span>
           </div>
           <div className="text-[13.5px] text-[#4C4943] leading-relaxed">
-            康复科公众号科普推文、视频号教学与课题宣讲资料，随团队后台实时同步。
+            康复科视频号科普卡片、公众号推文与课题宣讲资料，随团队后台实时同步。
           </div>
         </div>
         <HospitalEduBannerArt />
@@ -139,84 +172,146 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
             const meta = MATERIAL_CATEGORIES[item.category] || MATERIAL_CATEGORIES.other;
             const url = resolvePublicFileUrl(item);
             const officeUrl = resolveAbsoluteUrlForOfficeViewer(item);
+            const isWechatChannel = item.sourceType === 'wechat_channel';
+            const coverSrc = resolveAssetUrl(item.coverUrl);
             const canModal = isImage(item) || isPDF(item) || isMP4(item);
 
             return (
-              <article key={item.id} className="paper-card p-5 space-y-3">
-                <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                  <span className={`rounded-lg border px-2.5 py-0.5 font-semibold ${meta.badgeClass}`}>
-                    {meta.shortLabel}
-                  </span>
-                  {item.pinned && (
-                    <span className="rounded-lg bg-[#FDF5DE] px-2 py-0.5 font-semibold text-[#8E4722]">
-                      精选置顶
+              <article key={item.id} className="paper-card overflow-hidden">
+                {/* Native-Look WeChat Channels Video Thumbnail Cover */}
+                {isWechatChannel && coverSrc && (
+                  <button
+                    type="button"
+                    onClick={() => setChannelModalItem(item)}
+                    className="group relative block w-full overflow-hidden bg-[#2B2A27]/5 cursor-pointer"
+                  >
+                    <img
+                      src={coverSrc}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-52 w-full object-cover object-top transition duration-300 group-hover:scale-[1.02]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#2B2A27]/55 via-transparent to-transparent" />
+                    {/* Translucent Play Button */}
+                    <span className="absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/88 text-[#2B2A27] shadow-lg backdrop-blur-xs transition group-hover:scale-105">
+                      <Play className="h-5 w-5 fill-current ml-0.5" />
                     </span>
-                  )}
-                  {item.channelSource && (
-                    <span className="text-[#989389] truncate">{item.channelSource}</span>
-                  )}
-                </div>
-
-                <h2 className="text-[15.5px] font-bold text-[#2B2A27] leading-snug">
-                  {item.title}
-                </h2>
-
-                {item.description && (
-                  <p className="text-xs text-[#6E6A62] leading-relaxed">{item.description}</p>
+                    {/* Bottom Channel Tag */}
+                    <div className="absolute bottom-3 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#2B2A27]/72 px-3 py-1 text-[11px] font-medium text-[#FAF9F4] backdrop-blur-xs">
+                      <Video className="h-3 w-3 text-[#F4D57A]" />
+                      <span>{item.channelName || '广医附五院'} · 微信视频号</span>
+                    </div>
+                  </button>
                 )}
 
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {canModal && (
-                    <button
-                      type="button"
-                      onClick={() => setPreviewItem(item)}
-                      className="btn-mineral flex-1 py-2.5 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      {isMP4(item) ? (
-                        <Play className="h-3.5 w-3.5" strokeWidth={1.9} />
-                      ) : (
-                        <Eye className="h-3.5 w-3.5" strokeWidth={1.8} />
-                      )}
-                      <span>{isMP4(item) ? '播放视频' : '直接查看'}</span>
-                    </button>
-                  )}
-
-                  {officeUrl && (
-                    <a
-                      href={officeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-apricot flex-1 py-2.5 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
-                    >
-                      <Eye className="h-3.5 w-3.5" strokeWidth={1.8} />
-                      <span>在线预览 PPT</span>
-                    </a>
-                  )}
-
-                  {!canModal && (
-                    <a
-                      href={url}
-                      download={item.sourceType === 'file' ? item.fileName || item.title : undefined}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-mineral flex-1 py-2.5 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
-                    >
-                      {item.sourceType === 'file' ? (
-                        <Download className="h-3.5 w-3.5" strokeWidth={1.8} />
-                      ) : (
-                        <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.8} />
-                      )}
-                      <span>
-                        {item.category === 'wechat_video'
-                          ? '前往视频号观看'
-                          : item.category === 'wechat_article'
-                            ? '阅读公众号推文'
-                            : item.sourceType === 'file'
-                              ? '下载文件'
-                              : '打开链接'}
+                <div className="p-5 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span className={`rounded-lg border px-2.5 py-0.5 font-semibold ${meta.badgeClass}`}>
+                      {meta.shortLabel}
+                    </span>
+                    {item.pinned && (
+                      <span className="rounded-lg bg-[#FDF5DE] px-2 py-0.5 font-semibold text-[#8E4722]">
+                        精选置顶
                       </span>
-                    </a>
+                    )}
+                    {item.channelSource && (
+                      <span className="text-[#989389] truncate">{item.channelSource}</span>
+                    )}
+                  </div>
+
+                  <h2 className="text-[15.5px] font-bold text-[#2B2A27] leading-snug">
+                    {item.title}
+                  </h2>
+
+                  {item.description && (
+                    <p className="text-xs text-[#6E6A62] leading-relaxed">{item.description}</p>
                   )}
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {isWechatChannel ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setChannelModalItem(item)}
+                          className="btn-ink flex-1 py-2.5 px-4 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <QrCode className="h-3.5 w-3.5 text-[#F4D57A]" strokeWidth={1.9} />
+                          <span>打开视频号观看指引</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyKeyword(item)}
+                          className="btn-apricot py-2.5 px-3.5 text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          {copiedId === item.id ? (
+                            <>
+                              <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
+                              <span>已复制</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3.5 w-3.5" strokeWidth={1.9} />
+                              <span>复制搜索词</span>
+                            </>
+                          )}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        {canModal && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewItem(item)}
+                            className="btn-mineral flex-1 py-2.5 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            {isMP4(item) ? (
+                              <Play className="h-3.5 w-3.5" strokeWidth={1.9} />
+                            ) : (
+                              <Eye className="h-3.5 w-3.5" strokeWidth={1.8} />
+                            )}
+                            <span>{isMP4(item) ? '播放视频' : '直接查看'}</span>
+                          </button>
+                        )}
+
+                        {officeUrl && (
+                          <a
+                            href={officeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-apricot flex-1 py-2.5 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                          >
+                            <Eye className="h-3.5 w-3.5" strokeWidth={1.8} />
+                            <span>在线预览 PPT</span>
+                          </a>
+                        )}
+
+                        {!canModal && url && (
+                          <a
+                            href={url}
+                            download={item.sourceType === 'file' ? item.fileName || item.title : undefined}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-mineral flex-1 py-2.5 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                          >
+                            {item.sourceType === 'file' ? (
+                              <Download className="h-3.5 w-3.5" strokeWidth={1.8} />
+                            ) : (
+                              <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.8} />
+                            )}
+                            <span>
+                              {item.category === 'wechat_video'
+                                ? '前往视频号观看'
+                                : item.category === 'wechat_article'
+                                  ? '阅读公众号推文'
+                                  : item.sourceType === 'file'
+                                    ? '下载文件'
+                                    : '打开链接'}
+                            </span>
+                          </a>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
               </article>
             );
@@ -224,7 +319,111 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
         )}
       </div>
 
-      {/* Inline Media Lightbox */}
+      {/* WeChat Channels Smart Viewing Guide Modal */}
+      {channelModalItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B2A27]/65 p-4 backdrop-blur-xs"
+          onClick={() => setChannelModalItem(null)}
+        >
+          <div
+            className="w-full max-w-sm max-h-[88vh] flex flex-col rounded-[26px] bg-[#FAF9F4] border border-[#E6E1D5] overflow-hidden shadow-2xl animate-fade-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex shrink-0 items-center justify-between px-5 py-3.5 border-b border-[#ECE7DC]">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#2B2A27]">
+                <Video className="h-4 w-4 text-[#D47847]" />
+                <span>微信视频号观看直达</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setChannelModalItem(null)}
+                className="rounded-full p-1 text-[#7D786F] hover:bg-[#EFECE3] cursor-pointer"
+              >
+                <X className="h-4.5 w-4.5" />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-[#3C6E8A]">
+                  视频号：{channelModalItem.channelName || '广医附五院'}
+                </div>
+                <h3 className="text-[15px] font-bold text-[#2B2A27] leading-snug">
+                  {channelModalItem.title}
+                </h3>
+              </div>
+
+              {/* QR Code if provided by team, otherwise compact crisp cover preview */}
+              {channelModalItem.qrCodeUrl ? (
+                <div className="rounded-2xl bg-white border border-[#E6E1D5] p-3.5 text-center space-y-2">
+                  <img
+                    src={resolveAssetUrl(channelModalItem.qrCodeUrl)}
+                    alt="微信视频号二维码"
+                    className="mx-auto h-40 w-40 rounded-xl object-contain"
+                  />
+                  <div className="text-xs font-semibold text-[#3C6E8A]">
+                    微信内长按识别二维码，直达视频号播放
+                  </div>
+                </div>
+              ) : channelModalItem.coverUrl ? (
+                <div className="overflow-hidden rounded-2xl border border-[#E6E1D5]">
+                  <img
+                    src={resolveAssetUrl(channelModalItem.coverUrl)}
+                    alt={channelModalItem.title}
+                    className="max-h-36 w-full object-cover object-top"
+                  />
+                </div>
+              ) : null}
+
+              {/* Companion WeChat Official Account Article Link (if embedded inside a post!) */}
+              {channelModalItem.articleUrl && (
+                <a
+                  href={channelModalItem.articleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-mineral w-full py-3 px-4 text-sm font-semibold inline-flex items-center justify-center gap-1.5"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  <span>打开含本视频的公众号推文</span>
+                </a>
+              )}
+
+              {/* One-Tap Copy Search Keyword */}
+              <div className="rounded-2xl bg-[#F2EFE5] p-4 space-y-3">
+                <div className="text-xs text-[#625F58] space-y-1">
+                  <div className="font-semibold text-[#2B2A27]">2 步快速在微信里打开：</div>
+                  <div>1. 点击下方复制视频号搜索词：</div>
+                  <div className="rounded-lg bg-white px-3 py-1.5 font-semibold text-[#23495E] text-xs select-all">
+                    {channelModalItem.searchKeyword ||
+                      `${channelModalItem.channelName || '广医附五院'} ${channelModalItem.title}`}
+                  </div>
+                  <div>2. 打开微信「发现 → 视频号」点右上角搜索粘贴即可观看</div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void handleCopyKeyword(channelModalItem)}
+                  className="btn-apricot w-full py-3 text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {copiedId === channelModalItem.id ? (
+                    <>
+                      <Check className="h-4 w-4" strokeWidth={2.2} />
+                      <span>已复制，快去微信视频号粘贴搜索吧</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" strokeWidth={1.9} />
+                      <span>一键复制视频号搜索词</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Inline Media Lightbox (MP4 / PDF / Poster Images) */}
       {previewItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B2A27]/65 p-4 backdrop-blur-xs">
           <div className="w-full max-w-2xl rounded-3xl bg-[#FAF9F4] overflow-hidden shadow-2xl border border-[#E6E1D5]">

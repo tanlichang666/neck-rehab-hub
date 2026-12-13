@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { AppSplashWelcome } from './components/AppSplashWelcome';
 import { BadgesAndCheckInView } from './components/BadgesAndCheckInView';
+import { BrandPreloader } from './components/BrandPreloader';
 import { GamesPickerView } from './components/GamesPickerView';
 import { HospitalVideosView } from './components/HospitalVideosView';
 import { IntakeForm } from './components/IntakeForm';
@@ -92,6 +93,7 @@ export function App() {
 
   const [manifest, setManifest] = useState<MaterialsManifest>(EMPTY_MANIFEST);
   const [loadingManifest, setLoadingManifest] = useState<boolean>(true);
+  const [showPreloader, setShowPreloader] = useState<boolean>(true);
 
   const latestNDI = ndiHistory[0] ?? null;
 
@@ -209,7 +211,9 @@ export function App() {
     screen === 'onboard_ndi';
 
   return (
-    <div className="min-h-screen flex items-start justify-center bg-[#EFECE3] sm:py-6 sm:px-4">
+    <>
+      {showPreloader && <BrandPreloader onFinish={() => setShowPreloader(false)} />}
+      <div className="min-h-screen flex items-start justify-center bg-[#EFECE3] sm:py-6 sm:px-4">
       <div
         className={`w-full min-h-screen sm:min-h-[calc(100vh-48px)] bg-[#FAF9F4] sm:rounded-[34px] sm:border sm:border-[#E4DFD3] sm:shadow-[0_24px_64px_rgba(43,42,39,0.07)] overflow-x-hidden transition-all duration-300 ${
           isWideView ? 'max-w-3xl' : 'max-w-[430px]'
@@ -290,6 +294,7 @@ export function App() {
             onOpenVideos={() => go('videos')}
             onOpenBadges={() => go('badges')}
             onOpenReminder={() => go('reminders')}
+            onReplayIntro={() => setShowPreloader(true)}
             onLogout={handleLogout}
           />
         )}
@@ -375,7 +380,8 @@ export function App() {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

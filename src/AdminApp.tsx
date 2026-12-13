@@ -16,11 +16,13 @@ import {
   Link2,
   Pin,
   PinOff,
+  QrCode,
   RefreshCw,
   Save,
   Stethoscope,
   Trash2,
   UploadCloud,
+  Video,
 } from 'lucide-react';
 import {
   MATERIAL_CATEGORIES,
@@ -31,6 +33,7 @@ import {
   TargetTierTag,
 } from './types/materials';
 import {
+  compressImageFile,
   deleteFileFromGitHub,
   EMPTY_MANIFEST,
   fetchManifestFromGitHub,
@@ -39,6 +42,7 @@ import {
   GitHubSyncConfig,
   loadLocalDraftItems,
   loadSavedAdminConfig,
+  resolveAssetUrl,
   resolvePublicFileUrl,
   saveAdminConfig,
   saveLocalDraftItems,
@@ -85,13 +89,18 @@ export function AdminApp() {
   const [savingMeta, setSavingMeta] = useState(false);
 
   // Upload Form State
-  const [uploadTab, setUploadTab] = useState<'link' | 'file'>('link');
+  const [uploadTab, setUploadTab] = useState<'channel' | 'link' | 'file'>('channel');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [qrFile, setQrFile] = useState<File | null>(null);
+  const [channelName, setChannelName] = useState('广医附五院');
+  const [searchKeyword, setSearchKeyword] = useState('');
+  const [companionArticleUrl, setCompanionArticleUrl] = useState('');
   const [dragOver, setDragOver] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<MaterialCategory>('wechat_article');
-  const [channelSource, setChannelSource] = useState('广医五院康复医学科公众号');
+  const [category, setCategory] = useState<MaterialCategory>('wechat_video');
+  const [channelSource, setChannelSource] = useState('广医附五院 · 微信视频号');
   const [targetTiers, setTargetTiers] = useState<TargetTierTag[]>(['all']);
   const [description, setDescription] = useState('');
   const [uploader, setUploader] = useState('颈享安康课题组');
@@ -220,11 +229,58 @@ export function AdminApp() {
       }
     }
 
+    if (uploadTab === 'channel' && companionArticleUrl.trim() && !/^https?:\/\//i.test(companionArticleUrl.trim())) {
+      setActionBanner({ type: 'err', text: '可选的关联公众号推文链接需以 http:// 或 https:// 开头' });
+      return;
+    }
+
     setSubmitting(true);
     try {
       if (cloudConnected && cfg.token.trim()) {
         let newItem: MaterialItem;
-        if (uploadTab === 'file' && selectedFile) {
+        if (uploadTab === 'channel') {
+          let coverUrl: string | undefined;
+          let coverRepoPath: string | undefined;
+          let qrCodeUrl: string | undefined;
+          let qrCodeRepoPath: string | undefined;
+
+          if (coverFile) {
+            setActionBanner({ type: 'info', text: '正在自动压缩并上传视频号封面图...' });
+            const slimCover = await compressImageFile(coverFile, 720, 0.82);
+            const upCover = await uploadBinaryFileToGitHub(cfg, slimCover);
+            coverUrl = upCover.relativeUrl;
+            coverRepoPath = upCover.repoPath;
+          }
+          if (qrFile) {
+            setActionBanner({ type: 'info', text: '正在上传视频号二维码图...' });
+            const slimQr = await compressImageFile(qrFile, 540, 0.88);
+            const upQr = await uploadBinaryFileToGitHub(cfg, slimQr);
+            qrCodeUrl = upQr.relativeUrl;
+            qrCodeRepoPath = upQr.repoPath;
+          }
+
+          const cleanChannel = channelName.trim() || '广医附五院';
+          newItem = {
+            id: `mat_${Date.now()}`,
+            title: title.trim(),
+            category: category === 'wechat_article' ? 'wechat_video' : category,
+            channelSource: channelSource.trim() || `${cleanChannel} · 微信视频号`,
+            targetTiers,
+            description: description.trim(),
+            uploader: uploader.trim() || '颈享安康课题组',
+            uploadedAt: new Date().toISOString(),
+            pinned,
+            sourceType: 'wechat_channel',
+            url: companionArticleUrl.trim(),
+            coverUrl,
+            coverRepoPath,
+            qrCodeUrl,
+            qrCodeRepoPath,
+            channelName: cleanChannel,
+            searchKeyword: searchKeyword.trim() || `${cleanChannel} ${title.trim()}`,
+            articleUrl: companionArticleUrl.trim() || undefined,
+          };
+        } else if (uploadTab === 'file' && selectedFile) {
           setActionBanner({
             type: 'info',
             text: `正在上传文件「${selectedFile.name}」（${formatFileSize(selectedFile.size)}）到云端仓库...`,
@@ -284,7 +340,34 @@ export function AdminApp() {
         });
       } else {
         let draftItem: MaterialItem;
-        if (uploadTab === 'file' && selectedFile) {
+        if (uploadTab === 'channel') {
+          const coverDataUrl = coverFile
+            ? await fileToDataUrl(await compressImageFile(coverFile, 600, 0.8))
+            : undefined;
+          const qrDataUrl = qrFile
+            ? await fileToDataUrl(await compressImageFile(qrFile, 480, 0.85))
+            : undefined;
+          const cleanChannel = channelName.trim() || '广医附五院';
+          draftItem = {
+            id: `local_${Date.now()}`,
+            title: title.trim(),
+            category: category === 'wechat_article' ? 'wechat_video' : category,
+            channelSource: channelSource.trim() || `${cleanChannel} · 微信视频号`,
+            targetTiers,
+            description: description.trim(),
+            uploader: uploader.trim() || '颈享安康课题组',
+            uploadedAt: new Date().toISOString(),
+            pinned,
+            sourceType: 'wechat_channel',
+            url: companionArticleUrl.trim(),
+            coverUrl: coverDataUrl,
+            qrCodeUrl: qrDataUrl,
+            channelName: cleanChannel,
+            searchKeyword: searchKeyword.trim() || `${cleanChannel} ${title.trim()}`,
+            articleUrl: companionArticleUrl.trim() || undefined,
+            localOnly: true,
+          };
+        } else if (uploadTab === 'file' && selectedFile) {
           if (selectedFile.size > 3.5 * 1024 * 1024) {
             throw new Error(
               '本机预览模式单文件限制 ≤ 3.5 MB；请在上方连接 GitHub 密钥即可直接上传最大 24 MB 的 PPT/视频并同步给全网访客！'
@@ -334,6 +417,10 @@ export function AdminApp() {
       }
 
       setSelectedFile(null);
+      setCoverFile(null);
+      setQrFile(null);
+      setSearchKeyword('');
+      setCompanionArticleUrl('');
       setLinkUrl('');
       setTitle('');
       setDescription('');
@@ -397,6 +484,12 @@ export function AdminApp() {
     try {
       if (item.sourceType === 'file' && item.repoPath) {
         await deleteFileFromGitHub(cfg, item.repoPath);
+      }
+      if (item.coverRepoPath) {
+        await deleteFileFromGitHub(cfg, item.coverRepoPath);
+      }
+      if (item.qrCodeRepoPath) {
+        await deleteFileFromGitHub(cfg, item.qrCodeRepoPath);
       }
       const latest = await fetchManifestFromGitHub(cfg);
       const updated: MaterialsManifest = {
@@ -629,32 +722,133 @@ export function AdminApp() {
               </p>
             </div>
 
-            <div className="inline-flex rounded-2xl bg-[#F2EFE5] p-1">
+            <div className="inline-flex flex-wrap rounded-2xl bg-[#F2EFE5] p-1 gap-1">
               <button
                 type="button"
-                onClick={() => setUploadTab('link')}
+                onClick={() => {
+                  setUploadTab('channel');
+                  setCategory('wechat_video');
+                  setChannelSource(`${channelName || '广医附五院'} · 微信视频号`);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+                  uploadTab === 'channel' ? 'bg-[#F4D57A] text-[#352A14]' : 'text-[#58554E]'
+                }`}
+              >
+                <Video className="h-3.5 w-3.5" />
+                <span>视频号卡片（免链接）</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setUploadTab('link');
+                  setCategory('wechat_article');
+                  setChannelSource('广医五院官方公众号');
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
                   uploadTab === 'link' ? 'bg-[#2F3234] text-[#FAF9F4]' : 'text-[#58554E]'
                 }`}
               >
                 <Link2 className="h-3.5 w-3.5" />
-                <span>挂载公众号推文 / 视频号链接</span>
+                <span>公众号推文 / 外链</span>
               </button>
               <button
                 type="button"
                 onClick={() => setUploadTab('file')}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
-                  uploadTab === 'file' ? 'bg-[#F4D57A] text-[#352A14]' : 'text-[#58554E]'
+                  uploadTab === 'file' ? 'bg-[#3C6E8A] text-white' : 'text-[#58554E]'
                 }`}
               >
                 <FileUp className="h-3.5 w-3.5" />
-                <span>上传本地 PPT / PDF / 视频文件</span>
+                <span>上传本地 MP4 / PPT / PDF</span>
               </button>
             </div>
           </div>
 
           <form onSubmit={(e) => void handleUploadSubmit(e)} className="space-y-4">
-            {uploadTab === 'file' ? (
+            {uploadTab === 'channel' ? (
+              <div className="space-y-4 rounded-2xl bg-[#F2EFE5]/80 p-4 sm:p-5">
+                <div className="text-xs text-[#4C4943] leading-relaxed">
+                  <strong className="text-[#23495E]">专为微信视频号设计（无需链接、无需下载原视频）：</strong>
+                  只需截一张视频封面图 + 填写视频号搜索词（可选配视频号二维码图或内嵌该视频的公众号推文链接），前端即生成精美视频号卡片并支持长按扫码/一键复制直达；若向医院老师获取了原 MP4（≤24MB），可切换右侧「上传本地 MP4」实现站内直接播放。
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {/* Cover Screenshot Dropzone */}
+                  <label className="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D5CFC2] bg-white p-4 text-center hover:border-[#3C6E8A] transition cursor-pointer">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)}
+                      className="sr-only"
+                    />
+                    <Video className="h-6 w-6 text-[#D47847]" />
+                    <div className="mt-1.5 text-xs font-bold text-[#2B2A27]">
+                      {coverFile ? `已选封面：${coverFile.name}` : '上传视频封面截图（自动压缩）'}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-[#8E897F]">
+                      微信截一张视频卡片图即可
+                    </div>
+                  </label>
+
+                  {/* Optional QR Code Dropzone */}
+                  <label className="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D5CFC2] bg-white p-4 text-center hover:border-[#3C6E8A] transition cursor-pointer">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => setQrFile(e.target.files?.[0] ?? null)}
+                      className="sr-only"
+                    />
+                    <QrCode className="h-6 w-6 text-[#3C6E8A]" />
+                    <div className="mt-1.5 text-xs font-bold text-[#2B2A27]">
+                      {qrFile ? `已选二维码：${qrFile.name}` : '上传视频号二维码图（选填）'}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-[#8E897F]">
+                      患者在微信内可长按直接识别跳转
+                    </div>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#3F3D38]">视频号名称</label>
+                    <input
+                      type="text"
+                      maxLength={32}
+                      value={channelName}
+                      onChange={(e) => setChannelName(e.target.value)}
+                      placeholder="广医附五院"
+                      className="w-full rounded-xl border border-[#E6E1D5] bg-white px-3 py-2 text-xs text-[#2B2A27] focus:border-[#3C6E8A] focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1 sm:col-span-2">
+                    <label className="text-xs font-semibold text-[#3F3D38]">
+                      一键复制搜索词（留空则自动用「视频号名 + 标题」）
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={80}
+                      value={searchKeyword}
+                      onChange={(e) => setSearchKeyword(e.target.value)}
+                      placeholder="例如：广医附五院 康复有细节 钟摆运动"
+                      className="w-full rounded-xl border border-[#E6E1D5] bg-white px-3 py-2 text-xs text-[#2B2A27] focus:border-[#3C6E8A] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#3F3D38]">
+                    关联公众号推文链接（选填：若该视频嵌在医院公众号推文中，填上即可直接跳转播放）
+                  </label>
+                  <input
+                    type="url"
+                    value={companionArticleUrl}
+                    onChange={(e) => setCompanionArticleUrl(e.target.value)}
+                    placeholder="https://mp.weixin.qq.com/s/..."
+                    className="w-full rounded-xl border border-[#E6E1D5] bg-white px-3.5 py-2 text-xs text-[#2B2A27] focus:border-[#3C6E8A] focus:outline-none"
+                  />
+                </div>
+              </div>
+            ) : uploadTab === 'file' ? (
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -931,19 +1125,21 @@ export function AdminApp() {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-mineral inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold"
-                    >
-                      {item.sourceType === 'file' ? (
-                        <Download className="h-3.5 w-3.5" />
-                      ) : (
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      )}
-                      <span>查看</span>
-                    </a>
+                    {(url || item.coverUrl) && (
+                      <a
+                        href={url || resolveAssetUrl(item.coverUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-mineral inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold"
+                      >
+                        {item.sourceType === 'file' ? (
+                          <Download className="h-3.5 w-3.5" />
+                        ) : (
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        )}
+                        <span>{item.sourceType === 'wechat_channel' ? '封面' : '查看'}</span>
+                      </a>
+                    )}
 
                     <button
                       type="button"

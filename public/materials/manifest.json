@@ -1,9 +1,25 @@
 {
-  "version": 2,
-  "updatedAt": "2026-12-12T12:00:00.000Z",
+  "version": 3,
+  "updatedAt": "2026-12-13T07:10:00.000Z",
   "projectTitle": "广医五院康复宣教与课题资料栏目",
   "announcement": "本栏目持续更新广州医科大学附属第五医院公众号科普推文、视频号康复教学视频，以及「颈享安康」大创课题宣讲 PPT 与研究资料。",
   "items": [
+    {
+      "id": "seed-gy5y-pendulum-channel",
+      "title": "【康复有细节】一起学做甩手掌柜 · 钟摆运动：一个细节决定效果",
+      "category": "wechat_video",
+      "channelSource": "广医附五院 · 微信视频号",
+      "targetTiers": ["none_prevent", "mild", "moderate"],
+      "description": "广医附五院康复医学科医师亲自示范肩颈放松与钟摆运动细节，点击卡片一键复制搜索词或扫码直达微信视频号观看。",
+      "uploader": "颈享安康课题组",
+      "uploadedAt": "2026-12-13T07:10:00.000Z",
+      "pinned": true,
+      "sourceType": "wechat_channel",
+      "url": "",
+      "coverUrl": "materials/files/gy5y-pendulum-cover.webp",
+      "channelName": "广医附五院",
+      "searchKeyword": "广医附五院 康复有细节 钟摆运动"
+    },
     {
       "id": "seed-gy5y-office",
       "title": "【办公位放松】久坐低头 6 小时以上？3 分钟科学打断颈椎静态负荷",
@@ -16,19 +32,6 @@
       "pinned": true,
       "sourceType": "link",
       "url": "https://mp.weixin.qq.com/"
-    },
-    {
-      "id": "seed-gy5y-mckenzie-video",
-      "title": "【视频号宣教】麦肯基坐位训练 4 大常见误区：不是“米字操”更不是猛甩头",
-      "category": "wechat_video",
-      "channelSource": "广医五院视频号宣教位（可在后台上传 MP4 或替换视频号链接）",
-      "targetTiers": ["mild", "moderate"],
-      "description": "示范正确的坐位头部回缩（下巴水平微收）与缓慢小幅后仰动作要领，帮助受试者按临床序列安全练习。",
-      "uploader": "颈享安康课题组",
-      "uploadedAt": "2026-12-12T09:30:00.000Z",
-      "pinned": true,
-      "sourceType": "link",
-      "url": "https://channels.weixin.qq.com/"
     },
     {
       "id": "seed-gy5y-redflag-guide",

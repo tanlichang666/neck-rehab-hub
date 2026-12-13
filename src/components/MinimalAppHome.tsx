@@ -30,6 +30,7 @@ interface MinimalAppHomeProps {
   onOpenVideos: () => void;
   onOpenBadges: () => void;
   onOpenReminder: () => void;
+  onReplayIntro: () => void;
   onLogout: () => void;
 }
 
@@ -45,6 +46,7 @@ export const MinimalAppHome: React.FC<MinimalAppHomeProps> = ({
   onOpenVideos,
   onOpenBadges,
   onOpenReminder,
+  onReplayIntro,
   onLogout,
 }) => {
   const [showRelief, setShowRelief] = useState(false);
@@ -145,6 +147,16 @@ export const MinimalAppHome: React.FC<MinimalAppHomeProps> = ({
                   type="button"
                   onClick={() => {
                     setShowAccountMenu(false);
+                    onReplayIntro();
+                  }}
+                  className="w-full rounded-xl px-3 py-2 text-left text-xs font-medium text-[#3C6E8A] hover:bg-[#E8F1F5]/70 cursor-pointer"
+                >
+                  重播山羽开场动画
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAccountMenu(false);
                     onLogout();
                   }}
                   className="flex w-full items-center gap-1.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#C85C54] hover:bg-[#FBF0EE] cursor-pointer"
@@ -202,7 +214,7 @@ export const MinimalAppHome: React.FC<MinimalAppHomeProps> = ({
                 showRelief ? 'bg-[#7FA876]' : 'bg-[#D47847]'
               }`}
             />
-            <span>{showRelief ? '坐直微收下巴，放松双肩' : '轻触人物 · 切换坐直舒展示意'}</span>
+            <span>{showRelief ? '坐直微收下巴 · 山羽伴你舒展' : '轻触画面 · 唤醒山羽舒颈示意'}</span>
           </span>
           <span className="text-[#DCD6C9]">/</span>
           <span className="tabular-nums">
