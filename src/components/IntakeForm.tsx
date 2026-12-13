@@ -86,8 +86,8 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
     onChange: (val: T) => void
   ) => (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-[#3B3732]">
-        {label} <span className="text-xs text-[#A9A297]">（选填）</span>
+      <label className="text-sm font-semibold text-[#2B2A27]">
+        {label} <span className="text-xs font-normal text-[#989389]">（选填）</span>
       </label>
       <div className="flex flex-wrap gap-2">
         {options.map((opt) => {
@@ -99,8 +99,8 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
               onClick={() => onChange(opt)}
               className={`rounded-xl border px-3.5 py-2 text-xs sm:text-sm transition cursor-pointer ${
                 active
-                  ? 'border-[#B8D4E2] bg-[#DCEBF2] text-[#2F5B6D] font-medium'
-                  : 'border-[#EAE4D8] bg-[#FAF8F4] text-[#645E55] hover:bg-[#F3EFE6]'
+                  ? 'border-[#3C6E8A] bg-[#E8F1F5] text-[#23495E] font-semibold'
+                  : 'border-[#E6E1D5] bg-[#FAF9F4] text-[#625F58] hover:bg-[#F2EFE5]'
               }`}
             >
               {opt}
@@ -112,30 +112,30 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
   );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 pb-6">
+    <form onSubmit={handleSubmit} className="space-y-6 pb-6 animate-fade-up">
       <div className="flex items-center justify-between">
         {onBack ? (
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-sm text-[#7A746B] hover:text-[#33302C] cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-sm text-[#625F58] hover:text-[#2B2A27] cursor-pointer"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={1.7} />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.8} />
             <span>返回</span>
           </button>
         ) : (
           <div />
         )}
-        <span className="text-xs text-[#8E877C]">
+        <span className="rounded-full bg-[#F2EFE5] px-3 py-1 text-xs font-medium text-[#625F58]">
           {isFirstTime ? '第 1 步 · 不适部位与安全筛查' : '随访前安全确认'}
         </span>
       </div>
 
       {/* Discomfort Areas */}
-      <section className="cream-card p-6 space-y-4">
+      <section className="paper-card p-6 space-y-4">
         <div>
-          <h2 className="text-base font-semibold text-[#33302C]">哪里感觉不太舒服？（可多选）</h2>
-          <p className="mt-1 text-xs text-[#8E877C]">帮助为您推荐更贴合的放松方式</p>
+          <h2 className="text-base font-bold text-[#2B2A27]">哪里感觉不太舒服？（可多选）</h2>
+          <p className="mt-1 text-xs text-[#8E897F]">帮助为您推荐更贴合的舒缓方式</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -148,8 +148,8 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
                 onClick={() => toggleDiscomfortArea(area)}
                 className={`rounded-xl border px-3.5 py-2 text-xs sm:text-sm transition cursor-pointer ${
                   active
-                    ? 'border-[#E6D1AE] bg-[#F4E6CC] text-[#6A4F29] font-medium'
-                    : 'border-[#EAE4D8] bg-[#FAF8F4] text-[#5F5951] hover:bg-[#F3EFE6]'
+                    ? 'border-[#E5C66D] bg-[#F4D57A] text-[#352A14] font-semibold'
+                    : 'border-[#E6E1D5] bg-[#FAF9F4] text-[#58554E] hover:bg-[#F2EFE5]'
                 }`}
               >
                 {area}
@@ -160,10 +160,10 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
       </section>
 
       {/* Optional Basic Info */}
-      <section className="cream-card p-6 space-y-5">
+      <section className="paper-card p-6 space-y-5">
         <div>
-          <h2 className="text-base font-semibold text-[#33302C]">日常用颈习惯（选填）</h2>
-          <p className="mt-1 text-xs text-[#8E877C]">不参与量表计分，可快速点选或直接跳过</p>
+          <h2 className="text-base font-bold text-[#2B2A27]">日常用颈习惯（选填）</h2>
+          <p className="mt-1 text-xs text-[#8E897F]">不参与量表计分，可快速点选或直接跳过</p>
         </div>
 
         {renderPillGroup('年龄段', AGE_OPTIONS, profile.ageGroup, (ageGroup) =>
@@ -190,12 +190,12 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
       </section>
 
       {/* Mandatory 3 Red Flags */}
-      <section className="rounded-[22px] border border-[#EED5D5] bg-[#FCF7F7] p-6 space-y-4">
+      <section className="rounded-[22px] border border-[#EACBC6] bg-[#FBF0EE]/70 p-6 space-y-4">
         <div className="flex items-start gap-2.5">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#A85555]" strokeWidth={1.6} />
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#C85C54]" strokeWidth={1.8} />
           <div>
-            <h2 className="text-base font-semibold text-[#4A2828]">安全前置筛查（必答 3 题）</h2>
-            <p className="mt-1 text-xs text-[#856565] leading-relaxed">
+            <h2 className="text-base font-bold text-[#4A2522]">安全前置筛查（必答 3 题）</h2>
+            <p className="mt-1 text-xs text-[#7F5652] leading-relaxed">
               若存在以下任一情况，建议优先线下就医，系统暂不开启自主小游戏。
             </p>
           </div>
@@ -207,13 +207,13 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
             return (
               <div
                 key={item.key}
-                className="rounded-2xl border border-[#EFE3E3] bg-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                className="rounded-2xl border border-[#F0DCDA] bg-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
               >
                 <div className="space-y-0.5">
-                  <div className="text-sm font-medium text-[#33302C]">
+                  <div className="text-sm font-semibold text-[#2B2A27]">
                     {idx + 1}. {item.question}
                   </div>
-                  <div className="text-xs text-[#948D82]">{item.detail}</div>
+                  <div className="text-xs text-[#8E897F]">{item.detail}</div>
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <button
@@ -224,10 +224,10 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
                         redFlags: { ...profile.redFlags, [item.key]: true },
                       })
                     }
-                    className={`min-w-[64px] rounded-xl border px-3.5 py-2 text-sm font-medium transition cursor-pointer ${
+                    className={`min-w-[64px] rounded-xl border px-3.5 py-2 text-sm font-semibold transition cursor-pointer ${
                       currentVal === true
-                        ? 'border-[#D9A7A7] bg-[#F7E6E6] text-[#9C4444]'
-                        : 'border-[#EAE4D8] bg-[#FAF8F4] text-[#6B655C]'
+                        ? 'border-[#C85C54] bg-[#FBF0EE] text-[#963B35]'
+                        : 'border-[#E6E1D5] bg-[#FAF9F4] text-[#625F58]'
                     }`}
                   >
                     是
@@ -240,10 +240,10 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
                         redFlags: { ...profile.redFlags, [item.key]: false },
                       })
                     }
-                    className={`min-w-[64px] rounded-xl border px-3.5 py-2 text-sm font-medium transition cursor-pointer ${
+                    className={`min-w-[64px] rounded-xl border px-3.5 py-2 text-sm font-semibold transition cursor-pointer ${
                       currentVal === false
-                        ? 'border-[#B8D4E2] bg-[#DCEBF2] text-[#2F5B6D]'
-                        : 'border-[#EAE4D8] bg-[#FAF8F4] text-[#6B655C]'
+                        ? 'border-[#3C6E8A] bg-[#E8F1F5] text-[#23495E]'
+                        : 'border-[#E6E1D5] bg-[#FAF9F4] text-[#625F58]'
                     }`}
                   >
                     否
@@ -255,25 +255,25 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
         </div>
 
         {anyRedFlagYes && (
-          <div className="flex items-start gap-2 rounded-xl bg-[#F7E6E6] px-4 py-3 text-xs text-[#9C4444]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.6} />
+          <div className="flex items-start gap-2 rounded-xl bg-white border border-[#EACBC6] px-4 py-3 text-xs font-medium text-[#963B35]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#C85C54]" strokeWidth={1.8} />
             <span>检测到红旗征象，点击继续后将为您提供广医五院康复科/骨科线下就诊指引。</span>
           </div>
         )}
       </section>
 
-      {errorMsg && <div className="text-sm text-[#A85555] px-1">{errorMsg}</div>}
+      {errorMsg && <div className="text-sm font-medium text-[#C85C54] px-1">{errorMsg}</div>}
 
       <button
         type="submit"
-        className={`w-full py-3.5 px-6 text-[15px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer ${
+        className={`w-full py-3.5 px-6 text-[15.5px] font-medium inline-flex items-center justify-center gap-2 cursor-pointer ${
           anyRedFlagYes
-            ? 'rounded-2xl border border-[#DFB5B5] bg-[#F7E6E6] text-[#9C4444]'
-            : 'btn-soft-blue'
+            ? 'rounded-2xl border border-[#DFB5AF] bg-[#FBF0EE] text-[#963B35] font-semibold'
+            : 'btn-ink'
         }`}
       >
         <span>{anyRedFlagYes ? '查看线下就诊指引' : '进入颈椎状态问卷（10 题）'}</span>
-        <ArrowRight className="h-4 w-4" strokeWidth={1.7} />
+        <ArrowRight className="h-4.5 w-4.5" strokeWidth={1.8} />
       </button>
     </form>
   );

@@ -2,23 +2,50 @@
 
 @layer base {
   :root {
-    --cream-bg: #faf8f4;
-    --cream-surface: #ffffff;
-    --cream-tint: #f3efe6;
-    --cream-border: #eae4d8;
-    --ink-main: #33302c;
-    --ink-sub: #7a746b;
-    --ink-mute: #a9a297;
-    --mist-blue: #ddebf2;
-    --mist-blue-hover: #cfe2ec;
-    --mist-blue-ink: #2f5b6d;
-    --butter-cream: #f4e6cc;
-    --butter-hover: #ecd9b5;
-    --butter-ink: #6a4f29;
-    --sage-soft: #e3ede6;
-    --sage-ink: #3d634b;
-    --rose-soft: #f7e6e6;
-    --rose-ink: #9c4444;
+    /* ===== Editorial Warm Paper & Mineral Pigment Palette ===== */
+    --paper-outer: #EFECE3;
+    --paper-bg: #FAF9F4;
+    --paper-card: #F2EFE5;
+    --paper-white: #FFFFFF;
+    --paper-line: #E6E1D5;
+    --paper-rule: #CFC9BC;
+
+    /* Ink Hierarchy */
+    --ink-primary: #2B2A27;
+    --ink-secondary: #625F58;
+    --ink-muted: #989389;
+
+    /* Primary Anchor: Deep Mineral Charcoal (NeckGo editorial anchor) */
+    --anchor-ink: #2F3234;
+    --anchor-ink-hover: #1F2224;
+
+    /* Accent 1: Sunlit Apricot & Burnt Terracotta (Refined Warm Orange) */
+    --apricot: #F4D57A;
+    --apricot-hover: #ECC862;
+    --apricot-soft: #FDF5DE;
+    --apricot-ink: #382C16;
+    --terracotta: #D47847;
+    --terracotta-soft: #FBECE3;
+    --terracotta-ink: #8E4722;
+
+    /* Accent 2: Porcelain Mineral Blue (Refined Clinical Blue) */
+    --mineral-blue: #3C6E8A;
+    --mineral-blue-hover: #2F5B74;
+    --mineral-blue-soft: #E8F1F5;
+    --mineral-blue-border: #CEE0EA;
+    --mineral-blue-ink: #23495E;
+
+    /* Supporting Accent: Botanical Eucalyptus Sage */
+    --sage: #7FA876;
+    --sage-soft: #EAF3E7;
+    --sage-border: #D0E3CB;
+    --sage-ink: #315434;
+
+    /* Safety Accent: Muted Rose Clay */
+    --rose: #C85C54;
+    --rose-soft: #FBF0EE;
+    --rose-border: #EACBC6;
+    --rose-ink: #963B35;
   }
 
   html {
@@ -30,10 +57,10 @@
   }
 
   body {
-    background-color: var(--cream-bg);
-    color: var(--ink-main);
+    background-color: var(--paper-bg);
+    color: var(--ink-primary);
     min-height: 100vh;
-    letter-spacing: 0.015em;
+    letter-spacing: 0.012em;
   }
 }
 
@@ -41,67 +68,188 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Soft editorial serif accent used sparingly */
-.font-editorial {
-  font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif;
-  letter-spacing: 0.04em;
+/* Expressive brand wordmark & editorial headings */
+.font-brand {
+  font-family: "PingFang SC", "Hiragino Sans GB", "HarmonyOS Sans SC", "Microsoft YaHei",
+    -apple-system, sans-serif;
+  letter-spacing: -0.02em;
 }
 
-/* Quiet INS cream surface card — zero heavy borders, ultra-gentle ambient shadow */
-.cream-card {
-  background: #ffffff;
-  border: 1px solid #ece6dc;
+.font-editorial {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", serif;
+  letter-spacing: 0.03em;
+}
+
+/* ===== Quiet Paper Surfaces (Zero heavy borders) ===== */
+.paper-card {
+  background: var(--paper-white);
+  border: 1px solid var(--paper-line);
   border-radius: 22px;
-  box-shadow: 0 8px 28px rgba(72, 62, 48, 0.035);
+  box-shadow: 0 6px 24px rgba(43, 42, 39, 0.032);
+}
+
+.paper-oat {
+  background: var(--paper-card);
+  border-radius: 24px;
+}
+
+/* Backward-compat aliases mapped cleanly to new surfaces */
+.cream-card {
+  background: var(--paper-white);
+  border: 1px solid var(--paper-line);
+  border-radius: 22px;
+  box-shadow: 0 6px 24px rgba(43, 42, 39, 0.032);
 }
 
 .cream-panel {
-  background: #f4f0e7;
-  border: 1px solid #ebe5d9;
+  background: var(--paper-card);
   border-radius: 22px;
 }
 
-/* Soft muted mist-blue button (clean, light, airy — NO heavy dark oval) */
-.btn-soft-blue {
-  background-color: var(--mist-blue);
-  color: var(--mist-blue-ink);
-  border: 1px solid #cde0ea;
-  border-radius: 14px;
-  transition: background-color 0.18s ease, transform 0.12s ease;
-}
-.btn-soft-blue:hover {
-  background-color: var(--mist-blue-hover);
-}
-.btn-soft-blue:active {
-  transform: scale(0.99);
+/* ===== Signature Highlighter Underline (NeckGo Result Card Motif) ===== */
+.marker-underline {
+  background-image: linear-gradient(
+    to top,
+    rgba(244, 213, 122, 0.88) 0%,
+    rgba(244, 213, 122, 0.88) 40%,
+    transparent 40%
+  );
+  padding: 0 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
-/* Soft muted butter-cream button (NeckGo-inspired warm pale cream) */
+/* ===== Refined Tactile Buttons ===== */
+/* 1. Primary Deep Mineral Ink Anchor CTA (NeckGo Home bottom anchor) */
+.btn-ink {
+  background-color: var(--anchor-ink);
+  color: #FAF9F4;
+  border-radius: 16px;
+  transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+  box-shadow: 0 6px 20px rgba(43, 42, 39, 0.10);
+}
+.btn-ink:hover {
+  background-color: var(--anchor-ink-hover);
+  box-shadow: 0 8px 24px rgba(43, 42, 39, 0.14);
+}
+.btn-ink:active {
+  transform: scale(0.988);
+}
+
+/* 2. Warm Sunlit Apricot CTA (NeckGo highlight pill & result button) */
+.btn-apricot,
 .btn-soft-butter {
-  background-color: var(--butter-cream);
-  color: var(--butter-ink);
-  border: 1px solid #e7d4b3;
-  border-radius: 14px;
+  background-color: var(--apricot);
+  color: var(--apricot-ink);
+  border-radius: 16px;
   transition: background-color 0.18s ease, transform 0.12s ease;
 }
+.btn-apricot:hover,
 .btn-soft-butter:hover {
-  background-color: var(--butter-hover);
+  background-color: var(--apricot-hover);
 }
+.btn-apricot:active,
 .btn-soft-butter:active {
-  transform: scale(0.99);
+  transform: scale(0.988);
 }
 
-/* Whisper-clean ghost/outline cream button */
+/* 3. Porcelain Mineral Blue Secondary Clinical CTA */
+.btn-mineral,
+.btn-soft-blue {
+  background-color: var(--mineral-blue-soft);
+  color: var(--mineral-blue-ink);
+  border: 1px solid var(--mineral-blue-border);
+  border-radius: 16px;
+  transition: background-color 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
+}
+.btn-mineral:hover,
+.btn-soft-blue:hover {
+  background-color: #DCE9F0;
+  border-color: #BCD3E1;
+}
+.btn-mineral:active,
+.btn-soft-blue:active {
+  transform: scale(0.988);
+}
+
+/* 4. Solid Porcelain Mineral Blue (for focused clinical actions like McKenzie start) */
+.btn-mineral-solid {
+  background-color: var(--mineral-blue);
+  color: #FAF9F4;
+  border-radius: 16px;
+  transition: background-color 0.18s ease, transform 0.12s ease;
+  box-shadow: 0 6px 18px rgba(60, 110, 138, 0.16);
+}
+.btn-mineral-solid:hover {
+  background-color: var(--mineral-blue-hover);
+}
+.btn-mineral-solid:active {
+  transform: scale(0.988);
+}
+
+/* 5. Whisper Paper Outline Button */
+.btn-paper,
 .btn-soft-ghost {
-  background-color: #ffffff;
-  color: #4f4a43;
-  border: 1px solid #e6dfd3;
-  border-radius: 14px;
+  background-color: var(--paper-white);
+  color: #46433E;
+  border: 1px solid var(--paper-line);
+  border-radius: 16px;
   transition: background-color 0.18s ease, border-color 0.18s ease;
 }
+.btn-paper:hover,
 .btn-soft-ghost:hover {
-  background-color: #f6f2ea;
-  border-color: #d9d0c1;
+  background-color: #F5F2EA;
+  border-color: #D8D2C5;
+}
+
+/* Minimal Circular Back Button (NeckGo Screenshot 3) */
+.btn-back-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1.5px solid #3C3A36;
+  color: #2B2A27;
+  background: transparent;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+.btn-back-circle:hover {
+  background-color: #EFECE3;
+}
+.btn-back-circle:active {
+  transform: scale(0.95);
+}
+
+/* Subtle Editorial Micro-Animations */
+@keyframes gentleBreathe {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.35; transform: scale(0.96); }
+  50% { opacity: 0.85; transform: scale(1.06); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0.72; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-breathe {
+  animation: gentleBreathe 4.2s ease-in-out infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulseSoft 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-fade-up {
+  animation: fadeInUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Custom soft VAS 0-10 slider */
@@ -120,8 +268,8 @@ input[type="range"].vas-slider::-webkit-slider-thumb {
   height: 24px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 2.5px solid #4c7c8f;
-  box-shadow: 0 2px 8px rgba(51, 48, 44, 0.15);
+  border: 2.5px solid #3C6E8A;
+  box-shadow: 0 2px 8px rgba(43, 42, 39, 0.18);
   cursor: pointer;
 }
 
@@ -130,7 +278,7 @@ input[type="range"].vas-slider::-moz-range-thumb {
   height: 24px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 2.5px solid #4c7c8f;
-  box-shadow: 0 2px 8px rgba(51, 48, 44, 0.15);
+  border: 2.5px solid #3C6E8A;
+  box-shadow: 0 2px 8px rgba(43, 42, 39, 0.18);
   cursor: pointer;
 }

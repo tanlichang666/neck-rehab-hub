@@ -69,7 +69,8 @@ export const BadgesAndCheckInView: React.FC<BadgesAndCheckInViewProps> = ({
       desc: '完成首次颈椎评估',
       Icon: ShieldCheck,
       unlocked: ndiHistory.length >= 1,
-      bg: 'bg-[#DCEBF2] text-[#2F5B6D]',
+      bg: 'bg-[#E8F1F5] text-[#23495E]',
+      peel: '#7FAAC0',
     },
     {
       id: 'first_day',
@@ -77,7 +78,8 @@ export const BadgesAndCheckInView: React.FC<BadgesAndCheckInViewProps> = ({
       desc: '完成第 1 次每日打卡',
       Icon: Sun,
       unlocked: totalDays >= 1,
-      bg: 'bg-[#F4E6CC] text-[#6B502A]',
+      bg: 'bg-[#FDF5DE] text-[#8E4722]',
+      peel: '#E5B952',
     },
     {
       id: 'three_days',
@@ -85,7 +87,8 @@ export const BadgesAndCheckInView: React.FC<BadgesAndCheckInViewProps> = ({
       desc: '累计护颈打卡 3 天',
       Icon: CalendarCheck,
       unlocked: totalDays >= 3,
-      bg: 'bg-[#E3EDE6] text-[#3D634B]',
+      bg: 'bg-[#EAF3E7] text-[#315434]',
+      peel: '#7FA876',
     },
     {
       id: 'mckenzie_pro',
@@ -93,7 +96,8 @@ export const BadgesAndCheckInView: React.FC<BadgesAndCheckInViewProps> = ({
       desc: '完成 1 次麦肯基序列',
       Icon: Activity,
       unlocked: hasMcKenzie,
-      bg: 'bg-[#DCEBF2] text-[#2F5B6D]',
+      bg: 'bg-[#E8F1F5] text-[#23495E]',
+      peel: '#3C6E8A',
     },
     {
       id: 'star_pilot',
@@ -101,7 +105,8 @@ export const BadgesAndCheckInView: React.FC<BadgesAndCheckInViewProps> = ({
       desc: '体验 1 次星际战机',
       Icon: Compass,
       unlocked: hasStarfighter,
-      bg: 'bg-[#F4E6CC] text-[#6B502A]',
+      bg: 'bg-[#FBECE3] text-[#8E4722]',
+      peel: '#D47847',
     },
     {
       id: 'long_guardian',
@@ -109,39 +114,42 @@ export const BadgesAndCheckInView: React.FC<BadgesAndCheckInViewProps> = ({
       desc: '完成随访或打卡 7 天',
       Icon: Heart,
       unlocked: ndiHistory.length >= 2 || totalDays >= 7,
-      bg: 'bg-[#E3EDE6] text-[#3D634B]',
+      bg: 'bg-[#EAF3E7] text-[#315434]',
+      peel: '#6F9E68',
     },
   ];
 
   const unlockedCount = badges.filter((b) => b.unlocked).length;
 
   return (
-    <div className="min-h-[calc(100vh-24px)] px-7 py-7 sm:px-8 space-y-7 pb-12">
-      {/* Top Bar */}
+    <div className="min-h-[calc(100vh-48px)] px-7 py-7 sm:px-8 space-y-7 pb-12 animate-fade-up">
+      {/* Native Minimal Top Bar */}
       <div className="relative flex items-center justify-center py-2">
         <button
           type="button"
           onClick={onBack}
           aria-label="返回"
-          className="absolute left-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C3] text-[#4E4942] hover:bg-[#F2EDE4] transition cursor-pointer"
+          className="btn-back-circle absolute left-0 cursor-pointer"
         >
-          <ChevronLeft className="h-4.5 w-4.5" strokeWidth={1.7} />
+          <ChevronLeft className="h-4.5 w-4.5" strokeWidth={1.9} />
         </button>
-        <h1 className="text-[17px] font-semibold text-[#33302C]">打卡与勋章</h1>
+        <h1 className="text-[17px] font-semibold text-[#2B2A27]">我的成就与打卡</h1>
       </div>
 
-      {/* Daily Check-In Cream Card */}
-      <section className="cream-card p-6 space-y-6">
+      {/* Warm Oat Daily Check-In Panel */}
+      <section className="paper-oat p-6 space-y-6">
         <div className="flex items-end justify-between">
           <div>
-            <div className="text-xs text-[#8E877C]">累计护颈打卡</div>
-            <div className="mt-1 font-editorial text-3xl font-semibold text-[#2F2C28] tabular-nums">
-              {totalDays} <span className="text-sm font-normal text-[#8E877C]">天</span>
+            <div className="text-xs text-[#7D786F]">累计护颈打卡</div>
+            <div className="mt-1 text-[34px] font-bold text-[#2B2A27] leading-none tabular-nums">
+              {totalDays} <span className="text-sm font-normal text-[#7D786F]">天</span>
             </div>
           </div>
-          <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#F4EFE6] px-3 py-1.5 text-xs font-medium text-[#615A50]">
-            <Award className="h-3.5 w-3.5 text-[#8A6D43]" strokeWidth={1.6} />
-            <span>已点亮 {unlockedCount} / {badges.length}</span>
+          <div className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-[#3F3D38]">
+            <Award className="h-3.5 w-3.5 text-[#D47847]" strokeWidth={1.8} />
+            <span>
+              已点亮 {unlockedCount} / {badges.length}
+            </span>
           </div>
         </div>
 
@@ -153,7 +161,7 @@ export const BadgesAndCheckInView: React.FC<BadgesAndCheckInViewProps> = ({
               <div key={d.dateStr} className="flex flex-col items-center gap-2">
                 <span
                   className={`text-[11px] ${
-                    d.isToday ? 'font-semibold text-[#2F5B6D]' : 'text-[#9B9489]'
+                    d.isToday ? 'font-bold text-[#3C6E8A]' : 'text-[#8E897F]'
                   }`}
                 >
                   {d.dayLabel}
@@ -161,13 +169,17 @@ export const BadgesAndCheckInView: React.FC<BadgesAndCheckInViewProps> = ({
                 <div
                   className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
                     done
-                      ? 'bg-[#DCEBF2] text-[#2F5B6D]'
+                      ? 'bg-[#7FA876] text-white'
                       : d.isToday
-                        ? 'border border-dashed border-[#A6C4D3] bg-[#FAF8F4] text-[#7D9FAE]'
-                        : 'bg-[#F5F1E9] text-[#C8C1B6]'
+                        ? 'border border-dashed border-[#3C6E8A] bg-white text-[#3C6E8A]'
+                        : 'bg-[#FAF9F4] text-[#C5C0B6]'
                   }`}
                 >
-                  {done ? <Check className="h-4 w-4" strokeWidth={2} /> : <span className="text-xs">·</span>}
+                  {done ? (
+                    <Check className="h-4 w-4" strokeWidth={2.4} />
+                  ) : (
+                    <span className="text-xs">·</span>
+                  )}
                 </div>
               </div>
             );
@@ -180,19 +192,21 @@ export const BadgesAndCheckInView: React.FC<BadgesAndCheckInViewProps> = ({
           onClick={onManualCheckInToday}
           className={`w-full py-3.5 text-[15px] font-semibold transition ${
             checkedToday
-              ? 'rounded-2xl bg-[#F4F0E7] text-[#8E877C] cursor-default'
-              : 'btn-soft-butter cursor-pointer'
+              ? 'rounded-2xl bg-white/75 text-[#8E897F] cursor-default'
+              : 'btn-apricot cursor-pointer'
           }`}
         >
           {checkedToday ? '今日已完成护颈打卡' : '记录今日护颈打卡'}
         </button>
       </section>
 
-      {/* Soft Cream Badges Grid */}
-      <section className="space-y-3.5">
+      {/* Editorial Sticker Badges Grid */}
+      <section className="space-y-4">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-[15px] font-semibold text-[#33302C]">护颈成就勋章</h2>
-          <span className="text-xs text-[#9E978C]">坚持打卡自动点亮</span>
+          <h2 className="text-[15.5px] font-bold text-[#2B2A27]">
+            <span className="marker-underline">护颈成就贴纸</span>
+          </h2>
+          <span className="text-xs text-[#989389]">坚持打卡自动点亮</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -201,21 +215,27 @@ export const BadgesAndCheckInView: React.FC<BadgesAndCheckInViewProps> = ({
             return (
               <div
                 key={b.id}
-                className={`rounded-2xl border p-4 text-center space-y-2.5 transition ${
+                className={`relative overflow-hidden rounded-2xl border p-4 text-center space-y-2.5 transition ${
                   b.unlocked
-                    ? 'border-[#EAE4D8] bg-white shadow-[0_4px_16px_rgba(72,62,48,0.03)]'
-                    : 'border-[#EFEAE0] bg-[#F6F2EA]/70 opacity-60'
+                    ? 'border-[#E6E1D5] bg-white shadow-[0_6px_20px_rgba(43,42,39,0.035)]'
+                    : 'border-[#ECE7DC] bg-[#F2EFE5]/60 opacity-55'
                 }`}
               >
                 <div
-                  className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${
-                    b.unlocked ? b.bg : 'bg-[#EAE4D9] text-[#A8A196]'
+                  className={`relative mx-auto flex h-12 w-12 items-center justify-center rounded-full ${
+                    b.unlocked ? b.bg : 'bg-[#E5E0D4] text-[#9E998E]'
                   }`}
                 >
-                  <Icon className="h-5 w-5" strokeWidth={1.6} />
+                  <Icon className="h-5 w-5" strokeWidth={1.75} />
+                  {b.unlocked && (
+                    <span
+                      className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-tl-md rounded-br-full"
+                      style={{ backgroundColor: b.peel, opacity: 0.7 }}
+                    />
+                  )}
                 </div>
-                <div className="text-sm font-semibold text-[#33302C]">{b.name}</div>
-                <div className="text-[11px] leading-snug text-[#8E877C]">{b.desc}</div>
+                <div className="text-sm font-bold text-[#2B2A27]">{b.name}</div>
+                <div className="text-[11px] leading-snug text-[#7D786F]">{b.desc}</div>
               </div>
             );
           })}

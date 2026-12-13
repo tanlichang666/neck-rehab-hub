@@ -42,10 +42,10 @@ export const ReminderSettingsView: React.FC<ReminderSettingsViewProps> = ({
           await Notification.requestPermission();
         }
       } catch {
-        // ignore
+        // ignore browser permission restrictions
       }
     }
-    setSavedNotice(nextEnabled ? '已开启护颈打卡提醒' : '已暂停提醒');
+    setSavedNotice(nextEnabled ? '已开启护颈打卡提醒' : '已暂停打卡提醒');
   };
 
   const handlePickFrequency = (freq: ReminderSettings['frequency']) => {
@@ -74,68 +74,73 @@ export const ReminderSettingsView: React.FC<ReminderSettingsViewProps> = ({
     };
     setDraft(nextDraft);
     onSave(nextDraft);
+    setSavedNotice(nextDraft.followUpReminder ? '已开启 1/3/6 月随访提醒' : '已关闭随访提醒');
   };
 
   const currentFreqLabel =
     FREQ_OPTIONS.find((f) => f.key === (draft.enabled ? draft.frequency : 'off'))?.label || '不提醒';
 
   return (
-    <div className="min-h-[calc(100vh-24px)] flex flex-col px-7 py-7 sm:px-8">
-      {/* Ultra-Clean Minimal Top Bar (Matching Screenshot 3!) */}
+    <div className="min-h-[calc(100vh-48px)] flex flex-col px-7 py-7 sm:px-8 animate-fade-up">
+      {/* Ultra-Clean Native Minimal Top Bar (Matching Screenshot 3) */}
       <div className="relative flex items-center justify-center py-2">
         <button
           type="button"
           onClick={onBack}
           aria-label="返回"
-          className="absolute left-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#D8D0C3] text-[#4E4942] hover:bg-[#F2EDE4] transition cursor-pointer"
+          className="btn-back-circle absolute left-0 cursor-pointer"
         >
-          <ChevronLeft className="h-4.5 w-4.5" strokeWidth={1.7} />
+          <ChevronLeft className="h-4.5 w-4.5" strokeWidth={1.9} />
         </button>
-        <h1 className="text-[17px] font-semibold text-[#33302C]">打卡提醒</h1>
+        <h1 className="text-[17px] font-semibold text-[#2B2A27]">打卡提醒</h1>
       </div>
 
-      {/* Whisper-Clean Setting Rows */}
-      <div className="mt-8 flex-1 space-y-3">
-        <div className="flex items-center justify-between rounded-2xl bg-white border border-[#ECE6DC] px-5 py-4">
+      {/* Pure Borderless Native Setting Rows directly on #FAF9F4 */}
+      <div className="mt-7 flex-1 divide-y divide-[#ECE7DC]">
+        {/* Row 1: Daily Reminder Toggle */}
+        <div className="flex items-center justify-between py-5">
           <div>
-            <div className="text-[15px] font-medium text-[#33302C]">打卡提醒</div>
-            <div className="text-xs text-[#9C958A] mt-0.5">温和提示每日护颈活动</div>
+            <div className="text-[16px] font-medium text-[#2B2A27]">打卡提醒</div>
+            <div className="text-xs text-[#989389] mt-0.5">温和提示每日护颈微活动</div>
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={draft.enabled}
             onClick={() => void handleToggleEnabled()}
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-              draft.enabled ? 'bg-[#8EB8CB]' : 'bg-[#DDD7CC]'
+            className={`relative inline-flex h-[30px] w-[52px] shrink-0 items-center rounded-full transition-colors duration-200 cursor-pointer ${
+              draft.enabled ? 'bg-[#3C6E8A]' : 'bg-[#CCC8BF]'
             }`}
           >
             <span
-              className={`inline-block h-5.5 w-5.5 transform rounded-full bg-white shadow-xs transition-transform ${
-                draft.enabled ? 'translate-x-5.5' : 'translate-x-1'
+              className={`inline-block h-[24px] w-[24px] transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                draft.enabled ? 'translate-x-[25px]' : 'translate-x-[3px]'
               }`}
             />
           </button>
         </div>
 
-        <div className="rounded-2xl bg-white border border-[#ECE6DC] overflow-hidden">
+        {/* Row 2: Reminder Frequency Picker */}
+        <div className="py-5">
           <button
             type="button"
             onClick={() => setShowFreqPicker((s) => !s)}
-            className="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-[#FAF8F4] transition cursor-pointer"
+            className="flex w-full items-center justify-between text-left cursor-pointer"
           >
-            <span className="text-[15px] font-medium text-[#33302C]">提醒频率</span>
-            <span className="inline-flex items-center gap-1 text-sm text-[#8F887D]">
+            <span className="text-[16px] font-medium text-[#2B2A27]">提醒频率</span>
+            <span className="inline-flex items-center gap-1 text-[15px] text-[#989389]">
               <span>{currentFreqLabel}</span>
               <ChevronRight
-                className={`h-4 w-4 transition ${showFreqPicker ? 'rotate-90' : ''}`}
-                strokeWidth={1.6}
+                className={`h-4.5 w-4.5 text-[#ABA59B] transition-transform ${
+                  showFreqPicker ? 'rotate-90' : ''
+                }`}
+                strokeWidth={1.7}
               />
             </span>
           </button>
 
           {showFreqPicker && (
-            <div className="border-t border-[#F1ECE3] bg-[#FAF8F4] p-2.5 space-y-1">
+            <div className="mt-4 rounded-2xl bg-[#F2EFE5] p-2 space-y-1">
               {FREQ_OPTIONS.map((opt) => {
                 const active = (draft.enabled ? draft.frequency : 'off') === opt.key;
                 return (
@@ -143,14 +148,14 @@ export const ReminderSettingsView: React.FC<ReminderSettingsViewProps> = ({
                     key={opt.key}
                     type="button"
                     onClick={() => handlePickFrequency(opt.key)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition cursor-pointer ${
+                    className={`flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm transition cursor-pointer ${
                       active
-                        ? 'bg-[#DCEBF2] text-[#2F5B6D] font-medium'
-                        : 'text-[#5A544C] hover:bg-white'
+                        ? 'bg-white text-[#23495E] font-semibold shadow-xs'
+                        : 'text-[#625F58] hover:bg-white/60'
                     }`}
                   >
                     <span>{opt.label}</span>
-                    {active && <Check className="h-4 w-4" strokeWidth={1.8} />}
+                    {active && <Check className="h-4 w-4 text-[#3C6E8A]" strokeWidth={2} />}
                   </button>
                 );
               })}
@@ -158,11 +163,12 @@ export const ReminderSettingsView: React.FC<ReminderSettingsViewProps> = ({
           )}
         </div>
 
+        {/* Row 3: Reminder Time Presets (visible when enabled) */}
         {draft.enabled && (
-          <div className="rounded-2xl bg-white border border-[#ECE6DC] px-5 py-4 space-y-3">
+          <div className="py-5 space-y-3.5">
             <div className="flex items-center justify-between">
-              <span className="text-[15px] font-medium text-[#33302C]">提醒时间</span>
-              <span className="text-sm font-medium text-[#6A4F29] tabular-nums">
+              <span className="text-[16px] font-medium text-[#2B2A27]">提醒时间</span>
+              <span className="text-sm font-semibold text-[#3C6E8A] tabular-nums">
                 {draft.timeOfDay}
               </span>
             </div>
@@ -172,10 +178,10 @@ export const ReminderSettingsView: React.FC<ReminderSettingsViewProps> = ({
                   key={t}
                   type="button"
                   onClick={() => handlePickTime(t)}
-                  className={`rounded-xl py-2 text-xs font-medium tabular-nums transition cursor-pointer ${
+                  className={`rounded-xl py-2.5 text-xs font-semibold tabular-nums transition cursor-pointer ${
                     draft.timeOfDay === t
-                      ? 'bg-[#F4E6CC] text-[#664D29]'
-                      : 'bg-[#F7F4EE] text-[#6B655C] hover:bg-[#EFEAE0]'
+                      ? 'bg-[#F4D57A] text-[#352A14]'
+                      : 'bg-[#F2EFE5] text-[#625F58] hover:bg-[#E9E4D7]'
                   }`}
                 >
                   {t}
@@ -185,38 +191,39 @@ export const ReminderSettingsView: React.FC<ReminderSettingsViewProps> = ({
           </div>
         )}
 
-        <div className="flex items-center justify-between rounded-2xl bg-white border border-[#ECE6DC] px-5 py-4">
+        {/* Row 4: 1/3/6 Month Follow-up Reminder */}
+        <div className="flex items-center justify-between py-5">
           <div>
-            <div className="text-[15px] font-medium text-[#33302C]">1 / 3 / 6 月随访提醒</div>
-            <div className="text-xs text-[#9C958A] mt-0.5">到点提醒复评 NDI，追踪改善进度</div>
+            <div className="text-[16px] font-medium text-[#2B2A27]">1 / 3 / 6 月随访提醒</div>
+            <div className="text-xs text-[#989389] mt-0.5">到点提醒复评 NDI，追踪改善趋势</div>
           </div>
           <button
             type="button"
             role="switch"
             aria-checked={draft.followUpReminder}
             onClick={handleToggleFollowUp}
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-              draft.followUpReminder ? 'bg-[#8EB8CB]' : 'bg-[#DDD7CC]'
+            className={`relative inline-flex h-[30px] w-[52px] shrink-0 items-center rounded-full transition-colors duration-200 cursor-pointer ${
+              draft.followUpReminder ? 'bg-[#3C6E8A]' : 'bg-[#CCC8BF]'
             }`}
           >
             <span
-              className={`inline-block h-5.5 w-5.5 transform rounded-full bg-white shadow-xs transition-transform ${
-                draft.followUpReminder ? 'translate-x-5.5' : 'translate-x-1'
+              className={`inline-block h-[24px] w-[24px] transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                draft.followUpReminder ? 'translate-x-[25px]' : 'translate-x-[3px]'
               }`}
             />
           </button>
         </div>
-
-        {savedNotice && (
-          <div className="px-2 pt-1 text-xs text-[#597F91]">{savedNotice}</div>
-        )}
       </div>
 
-      <div className="pt-6">
+      {savedNotice && (
+        <div className="py-2 text-center text-xs font-medium text-[#3C6E8A]">{savedNotice}</div>
+      )}
+
+      <div className="pt-4">
         <button
           type="button"
           onClick={onBack}
-          className="btn-soft-blue w-full py-3.5 text-[15px] font-semibold cursor-pointer"
+          className="btn-ink w-full py-3.5 text-[15.5px] font-medium cursor-pointer"
         >
           保存并返回首页
         </button>

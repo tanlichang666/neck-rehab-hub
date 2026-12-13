@@ -367,16 +367,16 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium text-[#4E5E58] hover:bg-white/80 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium text-[#625F58] hover:bg-[#F2EFE5] cursor-pointer"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.8} />
           <span>返回序列地图</span>
         </button>
 
         <button
           type="button"
           onClick={onEmergencyStop}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#EABABA] bg-[#FDF2F2] px-3 py-1.5 text-xs font-bold text-[#A62B2B] hover:bg-[#FCE5E5] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#EACBC6] bg-[#FBF0EE] px-3 py-1.5 text-xs font-semibold text-[#963B35] hover:bg-[#F6E2DF] cursor-pointer"
         >
           <AlertOctagon className="h-3.5 w-3.5" />
           <span>不适立即停止</span>
@@ -384,30 +384,30 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
       </div>
 
       {/* Main Card */}
-      <section className="rounded-3xl border border-[#E2DED5] bg-white/95 p-5 sm:p-7 shadow-[0_12px_34px_rgba(31,41,38,0.06)] space-y-5">
+      <section className="rounded-3xl border border-[#E6E1D5] bg-white p-5 sm:p-7 shadow-[0_10px_28px_rgba(43,42,39,0.04)] space-y-5">
         {/* Title & Key Cue */}
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-[#E9F3EE] px-2.5 py-0.5 text-xs font-semibold text-[#235D49]">
+              <span className="rounded-lg bg-[#E8F1F5] px-2.5 py-0.5 text-xs font-semibold text-[#23495E]">
                 {node.badge}
               </span>
               {node.bilateral && stage === 'guiding' && (
-                <span className="rounded-full bg-[#FDF3E5] px-2.5 py-0.5 text-xs font-semibold text-[#9A5B1A]">
+                <span className="rounded-lg bg-[#FDF5DE] px-2.5 py-0.5 text-xs font-semibold text-[#8E4722]">
                   当前方向：{currentSideName}
                 </span>
               )}
             </div>
-            <h1 className="mt-1.5 text-xl sm:text-2xl font-bold text-[#1A2622]">{node.title}</h1>
-            <p className="mt-1 text-sm font-semibold text-[#2C6E58]">要点：{node.keyCue}</p>
+            <h1 className="mt-1.5 text-xl sm:text-2xl font-bold text-[#2B2A27]">{node.title}</h1>
+            <p className="mt-1 text-sm font-semibold text-[#3C6E8A]">要点：{node.keyCue}</p>
           </div>
 
           {stage === 'guiding' && (
-            <div className="rounded-2xl border border-[#DCE6E0] bg-[#F5FAF7] px-3.5 py-2 text-right">
-              <div className="text-[11px] text-[#5B6D66]">本次计数</div>
-              <div className="text-xl font-extrabold text-[#1F5A45] tabular-nums">
+            <div className="rounded-2xl bg-[#F2EFE5] px-3.5 py-2 text-right">
+              <div className="text-[11px] text-[#7D786F]">本次计数</div>
+              <div className="text-xl font-bold text-[#23495E] tabular-nums">
                 {Math.min(snap.completedReps + 1, targetReps)}
-                <span className="text-sm font-semibold text-[#6F827B]"> / {targetReps}</span>
+                <span className="text-sm font-normal text-[#8E897F]"> / {targetReps}</span>
               </div>
             </div>
           )}
@@ -425,49 +425,49 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
         {stage === 'demo' ? (
           /* ================= STAGE 1: 3-5s DEMO & SETTINGS ================= */
           <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-2xl border border-[#E8E4DC] bg-[#FAF9F5] px-4 py-3 text-xs sm:text-sm">
-              <span className="font-medium text-[#374842]">
+            <div className="flex items-center justify-between rounded-2xl bg-[#F2EFE5] px-4 py-3 text-xs sm:text-sm">
+              <span className="font-medium text-[#3F3D38]">
                 {demoRemaining > 0
                   ? `建议先观看动作示范（约 ${demoRemaining} 秒），再进入节拍跟练`
                   : '已完成首轮动作示范，您可随时开始节拍引导'}
               </span>
-              <span className="shrink-0 rounded-full bg-[#E6F2EC] px-2.5 py-0.5 text-xs font-bold text-[#225A46] tabular-nums">
+              <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-[#3C6E8A] tabular-nums">
                 {demoRemaining > 0 ? `${demoRemaining}s` : '可开始'}
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
-              <div className="rounded-2xl border border-[#DCE6E0] bg-[#F7FBF9] p-4 space-y-1.5">
-                <div className="font-bold text-[#1E5945] text-sm">动作分解要点</div>
+              <div className="rounded-2xl bg-[#E8F1F5]/65 p-4 space-y-1.5">
+                <div className="font-bold text-[#23495E] text-sm">动作分解要点</div>
                 {node.postureSteps.map((step, i) => (
-                  <p key={i} className="text-[#364B43]">
+                  <p key={i} className="text-[#3C5361]">
                     {i + 1}. {step}
                   </p>
                 ))}
               </div>
-              <div className="rounded-2xl border border-[#EFE0DC] bg-[#FFFBF9] p-4 space-y-1.5">
-                <div className="font-bold text-[#9C3530] text-sm">请避免以下误区</div>
+              <div className="rounded-2xl bg-[#FBF0EE]/70 p-4 space-y-1.5">
+                <div className="font-bold text-[#963B35] text-sm">请避免以下误区</div>
                 {node.avoidCues.map((cue, i) => (
-                  <p key={i} className="text-[#5F413F]">
-                    • {cue}
+                  <p key={i} className="text-[#724B47]">
+                    · {cue}
                   </p>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E6E2D9] bg-[#FAF9F6] p-4 space-y-3">
-              <div className="text-xs font-bold text-[#3C4B45]">节拍引导设置（可在临床建议范围内微调）</div>
+            <div className="rounded-2xl border border-[#E6E1D5] bg-[#FAF9F4] p-4 space-y-3">
+              <div className="text-xs font-bold text-[#3F3D38]">节拍引导设置（可在临床建议范围内微调）</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="space-y-1.5">
-                  <div className="text-[#667570]">计数方式</div>
+                  <div className="text-[#8E897F]">计数方式</div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
                       onClick={() => setMode('auto')}
                       className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
                         mode === 'auto'
-                          ? 'border-[#2C6E58] bg-[#2C6E58] text-white'
-                          : 'border-[#DAD5CB] bg-white text-[#485651]'
+                          ? 'border-[#2F3234] bg-[#2F3234] text-[#FAF9F4]'
+                          : 'border-[#E6E1D5] bg-white text-[#58554E]'
                       }`}
                     >
                       按节拍自动
@@ -477,8 +477,8 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                       onClick={() => setMode('manual')}
                       className={`rounded-lg border px-2 py-1.5 font-semibold transition cursor-pointer ${
                         mode === 'manual'
-                          ? 'border-[#2C6E58] bg-[#2C6E58] text-white'
-                          : 'border-[#DAD5CB] bg-white text-[#485651]'
+                          ? 'border-[#2F3234] bg-[#2F3234] text-[#FAF9F4]'
+                          : 'border-[#E6E1D5] bg-white text-[#58554E]'
                       }`}
                     >
                       手动打卡
@@ -487,7 +487,7 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="text-[#667570]">保持时长</div>
+                  <div className="text-[#8E897F]">保持时长</div>
                   <div className="grid grid-cols-2 gap-1.5">
                     {([2, 3] as const).map((sec) => (
                       <button
@@ -496,8 +496,8 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                         onClick={() => setHoldSec(sec)}
                         className={`rounded-lg border px-2 py-1.5 font-semibold tabular-nums transition cursor-pointer ${
                           holdSec === sec
-                            ? 'border-[#2C6E58] bg-[#2C6E58] text-white'
-                            : 'border-[#DAD5CB] bg-white text-[#485651]'
+                            ? 'border-[#3C6E8A] bg-[#3C6E8A] text-white'
+                            : 'border-[#E6E1D5] bg-white text-[#58554E]'
                         }`}
                       >
                         保持 {sec} 秒
@@ -507,11 +507,11 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="text-[#667570]">
+                  <div className="text-[#8E897F]">
                     {node.bilateral ? '左右各 5 次（共 10 次）' : `重复次数（${node.minReps}—${node.maxReps} 次）`}
                   </div>
                   {node.minReps === node.maxReps ? (
-                    <div className="rounded-lg border border-[#E0DCD3] bg-white px-3 py-1.5 font-semibold text-[#3C4B45] tabular-nums">
+                    <div className="rounded-lg border border-[#E6E1D5] bg-white px-3 py-1.5 font-semibold text-[#3F3D38] tabular-nums">
                       标准 {targetReps} 次
                     </div>
                   ) : (
@@ -526,8 +526,8 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                           onClick={() => setTargetReps(n)}
                           className={`flex-1 rounded-lg border py-1.5 font-semibold tabular-nums transition cursor-pointer ${
                             targetReps === n
-                              ? 'border-[#2C6E58] bg-[#2C6E58] text-white'
-                              : 'border-[#DAD5CB] bg-white text-[#485651]'
+                              ? 'border-[#3C6E8A] bg-[#3C6E8A] text-white'
+                              : 'border-[#E6E1D5] bg-white text-[#58554E]'
                           }`}
                         >
                           {n}
@@ -542,9 +542,9 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
             <button
               type="button"
               onClick={startGuiding}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2C6E58] px-6 py-4 text-base font-semibold text-white shadow-[0_6px_18px_rgba(44,110,88,0.24)] hover:bg-[#235947] transition cursor-pointer"
+              className="btn-ink inline-flex w-full items-center justify-center gap-2 px-6 py-4 text-[15.5px] font-medium cursor-pointer"
             >
-              <Play className="h-5 w-5 fill-current" />
+              <Play className="h-4.5 w-4.5 fill-current" />
               <span>开始节拍引导（{mode === 'auto' ? '自动节拍' : '手动打卡'}）</span>
             </button>
           </div>
@@ -563,12 +563,12 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                 return (
                   <div
                     key={step.id}
-                    className={`rounded-xl border px-3 py-2 text-center text-xs sm:text-sm font-bold transition ${
+                    className={`rounded-xl border px-3 py-2 text-center text-xs sm:text-sm font-semibold transition ${
                       isActive
                         ? step.id === 'hold'
-                          ? 'border-[#C98643] bg-[#FDF3E5] text-[#9A5B1A] shadow-xs'
-                          : 'border-[#2C6E58] bg-[#E8F4EE] text-[#1D5542] shadow-xs'
-                        : 'border-[#ECE8DF] bg-[#FAF9F6] text-[#8A9792]'
+                          ? 'border-[#E5C66D] bg-[#FDF5DE] text-[#8E4722]'
+                          : 'border-[#3C6E8A] bg-[#E8F1F5] text-[#23495E]'
+                        : 'border-[#E6E1D5] bg-[#FAF9F4] text-[#989389]'
                     }`}
                   >
                     {step.label}
@@ -577,21 +577,21 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
               })}
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-[#DCE6E0] bg-[#FAF9F6] p-4 sm:p-5">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-[#F2EFE5] p-4 sm:p-5">
               <div className="space-y-1 text-center sm:text-left">
-                <div className="text-lg sm:text-xl font-bold text-[#1A2622]">{display.title}</div>
-                <p className="text-xs sm:text-sm text-[#586762]">{display.sub}</p>
+                <div className="text-lg sm:text-xl font-bold text-[#2B2A27]">{display.title}</div>
+                <p className="text-xs sm:text-sm text-[#625F58]">{display.sub}</p>
               </div>
 
               <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
                 <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80">
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="#E4E0D7" strokeWidth="6" />
+                  <circle cx="40" cy="40" r="34" fill="none" stroke="#E2DDD1" strokeWidth="6" />
                   <circle
                     cx="40"
                     cy="40"
                     r="34"
                     fill="none"
-                    stroke={snap.subPhase === 'hold' ? '#C98643' : '#2C6E58'}
+                    stroke={snap.subPhase === 'hold' ? '#D47847' : '#3C6E8A'}
                     strokeWidth="6"
                     strokeLinecap="round"
                     strokeDasharray={2 * Math.PI * 34}
@@ -600,13 +600,13 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   {snap.subPhase === 'await_checkin' ? (
-                    <Hand className="h-6 w-6 text-[#2C6E58]" />
+                    <Hand className="h-6 w-6 text-[#3C6E8A]" />
                   ) : (
                     <>
-                      <span className="text-xl font-extrabold text-[#1F2926] tabular-nums">
+                      <span className="text-xl font-bold text-[#2B2A27] tabular-nums">
                         {phaseCountdown}s
                       </span>
-                      <span className="text-[10px] text-[#6B7974]">
+                      <span className="text-[10px] text-[#7D786F]">
                         {snap.subPhase === 'hold' ? '保持' : '节拍'}
                       </span>
                     </>
@@ -616,13 +616,13 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-[#61706B]">
+              <div className="flex items-center justify-between text-xs text-[#625F58]">
                 <span>
-                  已完成 <strong className="text-[#1F2926] tabular-nums">{snap.completedReps}</strong> / {targetReps} 次
+                  已完成 <strong className="text-[#2B2A27] tabular-nums">{snap.completedReps}</strong> / {targetReps} 次
                   {node.bilateral && '（左右交替各 5 次）'}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Timer className="h-3.5 w-3.5" />
+                  <Timer className="h-3.5 w-3.5 text-[#3C6E8A]" />
                   {mode === 'auto' ? '自动节拍中' : '手动打卡模式'}
                 </span>
               </div>
@@ -635,10 +635,10 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                       key={i}
                       className={`h-2.5 flex-1 rounded-full transition-all ${
                         done
-                          ? 'bg-[#2C6E58]'
+                          ? 'bg-[#7FA876]'
                           : active
-                            ? 'bg-[#C98643]/75'
-                            : 'bg-[#E5E1D8]'
+                            ? 'bg-[#D47847]'
+                            : 'bg-[#E6E1D5]'
                       }`}
                     />
                   );
@@ -652,10 +652,10 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                   type="button"
                   disabled={snap.completedReps >= targetReps}
                   onClick={handleManualCheckIn}
-                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-base font-semibold text-white shadow-sm transition ${
+                  className={`inline-flex flex-1 items-center justify-center gap-2 px-5 py-3.5 text-[15.5px] font-semibold transition ${
                     snap.completedReps >= targetReps
-                      ? 'bg-[#3E856C] cursor-default'
-                      : 'bg-[#2C6E58] hover:bg-[#235947] cursor-pointer'
+                      ? 'rounded-2xl bg-[#EAF3E7] text-[#315434] cursor-default'
+                      : 'btn-apricot cursor-pointer'
                   }`}
                 >
                   <CheckCircle2 className="h-5 w-5" />
@@ -670,7 +670,7 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsPaused((p) => !p)}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[#2C6E58] bg-[#EEF6F2] px-5 py-3.5 text-sm font-semibold text-[#1F5945] hover:bg-[#E1EFE8] transition cursor-pointer"
+                    className="btn-mineral inline-flex flex-1 items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold cursor-pointer"
                   >
                     {isPaused ? <Play className="h-4.5 w-4.5" /> : <Pause className="h-4.5 w-4.5" />}
                     <span>{isPaused ? '继续节拍引导' : '暂停片刻'}</span>
@@ -678,9 +678,9 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                   <button
                     type="button"
                     onClick={handleManualCheckIn}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#DAD5CB] bg-white px-4 py-3.5 text-sm font-semibold text-[#42514B] hover:bg-[#F6F4EE] transition cursor-pointer"
+                    className="btn-paper inline-flex items-center justify-center gap-1.5 px-4 py-3.5 text-sm font-medium cursor-pointer"
                   >
-                    <Check className="h-4 w-4 text-[#2C6E58]" />
+                    <Check className="h-4 w-4 text-[#3C6E8A]" />
                     <span>手动计完成一次</span>
                   </button>
                 </>
@@ -692,7 +692,7 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
                   setStage('demo');
                   setDemoRemaining(node.demoDurationSec);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#DFDBD2] bg-white px-4 py-3.5 text-xs sm:text-sm font-semibold text-[#55635E] hover:bg-[#F7F5F0] cursor-pointer"
+                className="btn-paper inline-flex items-center justify-center gap-1.5 px-4 py-3.5 text-xs sm:text-sm font-medium cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>重看示范</span>

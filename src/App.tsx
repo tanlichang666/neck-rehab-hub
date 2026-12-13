@@ -209,10 +209,10 @@ export function App() {
     screen === 'onboard_ndi';
 
   return (
-    <div className="min-h-screen flex items-start justify-center bg-[#F4F1EA] sm:py-6 sm:px-4">
+    <div className="min-h-screen flex items-start justify-center bg-[#EFECE3] sm:py-6 sm:px-4">
       <div
-        className={`w-full min-h-screen sm:min-h-[calc(100vh-48px)] bg-[#FAF8F4] sm:rounded-[32px] sm:border sm:border-[#EAE4D8] sm:shadow-[0_18px_50px_rgba(72,62,48,0.06)] overflow-x-hidden transition-all duration-300 ${
-          isWideView ? 'max-w-3xl' : 'max-w-[440px]'
+        className={`w-full min-h-screen sm:min-h-[calc(100vh-48px)] bg-[#FAF9F4] sm:rounded-[34px] sm:border sm:border-[#E4DFD3] sm:shadow-[0_24px_64px_rgba(43,42,39,0.07)] overflow-x-hidden transition-all duration-300 ${
+          isWideView ? 'max-w-3xl' : 'max-w-[430px]'
         }`}
       >
         {screen === 'splash' && (
@@ -349,15 +349,18 @@ export function App() {
         )}
 
         {screen === 'followup' && account && (
-          <div className="p-4 sm:p-6 space-y-4">
-            <button
-              type="button"
-              onClick={() => go('home')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#B9DCF2] bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#153152] hover:bg-[#E0F2FE] cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              <span>返回首页</span>
-            </button>
+          <div className="p-5 sm:p-7 space-y-5">
+            <div className="relative flex items-center justify-center py-1">
+              <button
+                type="button"
+                onClick={() => go('home')}
+                aria-label="返回首页"
+                className="btn-back-circle absolute left-0 cursor-pointer"
+              >
+                <ChevronLeft className="h-4.5 w-4.5" strokeWidth={1.9} />
+              </button>
+              <span className="text-[16px] font-semibold text-[#2B2A27]">长期随访</span>
+            </div>
             <NDIFollowUpHub
               account={account}
               profile={profile}

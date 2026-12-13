@@ -446,20 +446,20 @@ export function AdminApp() {
   const allItems = [...localDrafts, ...manifest.items];
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Soft INS Cream Admin Header */}
-      <header className="sticky top-0 z-40 border-b border-[#EAE4D8] bg-[#FAF8F4]/95 backdrop-blur-md">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F4]">
+      {/* Editorial Warm Alabaster Admin Header */}
+      <header className="sticky top-0 z-40 border-b border-[#E6E1D5] bg-[#FAF9F4]/95 backdrop-blur-md">
         <div className="mx-auto max-w-5xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#DCEBF2] text-[#2F5B6D]">
-              <Stethoscope className="h-4.5 w-4.5" strokeWidth={1.7} />
+            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#E8F1F5] text-[#23495E]">
+              <Stethoscope className="h-4.5 w-4.5" strokeWidth={1.8} />
             </div>
             <div>
               <div className="flex items-baseline gap-2 leading-none">
-                <span className="font-editorial text-xl font-semibold text-[#2F2C28]">颈享安康</span>
-                <span className="text-xs text-[#7A746B]">资料上传后台</span>
+                <span className="font-brand text-xl font-extrabold italic text-[#2B2A27]">颈享安康</span>
+                <span className="text-xs font-medium text-[#625F58]">资料上传后台</span>
               </div>
-              <div className="mt-0.5 text-[11px] text-[#9E978C]">
+              <div className="mt-0.5 text-[11px] text-[#989389]">
                 广医五院公众号推文 · 视频号科普 · 课题 PPT 发布台
               </div>
             </div>
@@ -467,13 +467,13 @@ export function AdminApp() {
 
           <div className="flex items-center gap-2.5">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold ${
                 cloudConnected
-                  ? 'bg-[#E3EDE6] text-[#3D634B]'
-                  : 'bg-[#F4E6CC] text-[#6A4F29]'
+                  ? 'bg-[#EAF3E7] text-[#315434]'
+                  : 'bg-[#FDF5DE] text-[#8E4722]'
               }`}
             >
-              {cloudConnected ? <Cloud className="h-3.5 w-3.5" strokeWidth={1.7} /> : <CloudOff className="h-3.5 w-3.5" strokeWidth={1.7} />}
+              {cloudConnected ? <Cloud className="h-3.5 w-3.5" strokeWidth={1.8} /> : <CloudOff className="h-3.5 w-3.5" strokeWidth={1.8} />}
               <span>{cloudConnected ? '云端直连已就绪' : '本机预览模式'}</span>
             </span>
 
@@ -481,9 +481,9 @@ export function AdminApp() {
               href="./index.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-soft-blue inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold"
+              className="btn-ink inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium"
             >
-              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.8} />
               <span>打开展示前端</span>
             </a>
           </div>
@@ -493,36 +493,36 @@ export function AdminApp() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8 space-y-6">
         {actionBanner && (
           <div
-            className={`flex items-start gap-2.5 rounded-2xl border-2 p-4 text-sm font-semibold ${
+            className={`flex items-start gap-2.5 rounded-2xl border p-4 text-sm font-medium ${
               actionBanner.type === 'ok'
-                ? 'border-[#86EFAC] bg-[#F0FDF4] text-[#166534]'
+                ? 'border-[#D0E3CB] bg-[#EAF3E7] text-[#315434]'
                 : actionBanner.type === 'err'
-                  ? 'border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B]'
-                  : 'border-[#7DD3FC] bg-[#F0F9FF] text-[#075985]'
+                  ? 'border-[#EACBC6] bg-[#FBF0EE] text-[#963B35]'
+                  : 'border-[#CEE0EA] bg-[#E8F1F5] text-[#23495E]'
             }`}
           >
             {actionBanner.type === 'ok' ? (
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#16A34A]" />
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#6F9E68]" />
             ) : (
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#EA580C]" />
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#D47847]" />
             )}
             <span>{actionBanner.text}</span>
           </div>
         )}
 
         {/* SECTION 1: CLOUD SYNC CONFIG */}
-        <section className="cream-card p-6 space-y-4">
+        <section className="paper-card p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-[#0284C7]" />
-              <h1 className="text-base sm:text-lg font-extrabold text-[#153152]">
+              <KeyRound className="h-5 w-5 text-[#3C6E8A]" strokeWidth={1.8} />
+              <h1 className="text-base sm:text-lg font-bold text-[#2B2A27]">
                 第一步：连接云端仓库（配置一次即可全员共享发布 · 免费免服务器）
               </h1>
             </div>
             <button
               type="button"
               onClick={() => setShowTokenGuide((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#7DD3FC] bg-[#F0F9FF] px-3 py-1.5 text-xs font-bold text-[#0369A1] hover:bg-[#E0F2FE] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#CEE0EA] bg-[#E8F1F5]/70 px-3 py-1.5 text-xs font-semibold text-[#23495E] hover:bg-[#DCE9F0] cursor-pointer"
             >
               <span>1 分钟获取专属上传密钥</span>
               {showTokenGuide ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -530,15 +530,15 @@ export function AdminApp() {
           </div>
 
           {showTokenGuide && (
-            <div className="rounded-2xl border border-[#BAE6FD] bg-[#F4FAFF] p-4 text-xs leading-relaxed text-[#2C4E6F] space-y-1.5">
-              <div className="font-extrabold text-[#0369A1]">只需管理员生成 1 个仅限本仓库的密钥，发给组员即可共同上传 PPT 与推文：</div>
+            <div className="rounded-2xl bg-[#F2EFE5] p-4 text-xs leading-relaxed text-[#4C4943] space-y-1.5">
+              <div className="font-bold text-[#23495E]">只需管理员生成 1 个仅限本仓库的密钥，发给组员即可共同上传 PPT 与推文：</div>
               <p>
                 1. 打开 GitHub Token 创建页：
                 <a
                   href="https://github.com/settings/personal-access-tokens/new"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ml-1 font-bold text-[#EA580C] underline"
+                  className="ml-1 font-semibold text-[#D47847] underline"
                 >
                   https://github.com/settings/personal-access-tokens/new ↗
                 </a>
@@ -556,25 +556,25 @@ export function AdminApp() {
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-[#4F6A85]">GitHub 用户名</label>
+              <label className="text-[11px] font-semibold text-[#625F58]">GitHub 用户名</label>
               <input
                 type="text"
                 value={cfg.owner}
                 onChange={(e) => setCfg({ ...cfg, owner: e.target.value })}
-                className="w-full rounded-xl border border-[#BDD9EC] bg-[#F8FCFF] px-3 py-2 text-xs text-[#153152] focus:border-[#0284C7] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] px-3 py-2 text-xs text-[#2B2A27] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-[#4F6A85]">仓库名</label>
+              <label className="text-[11px] font-semibold text-[#625F58]">仓库名</label>
               <input
                 type="text"
                 value={cfg.repo}
                 onChange={(e) => setCfg({ ...cfg, repo: e.target.value })}
-                className="w-full rounded-xl border border-[#BDD9EC] bg-[#F8FCFF] px-3 py-2 text-xs text-[#153152] focus:border-[#0284C7] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] px-3 py-2 text-xs text-[#2B2A27] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <label className="text-[11px] font-bold text-[#4F6A85]">
+              <label className="text-[11px] font-semibold text-[#625F58]">
                 团队上传密钥（仅保存在当前浏览器本地）
               </label>
               <div className="flex gap-2">
@@ -584,12 +584,12 @@ export function AdminApp() {
                     value={cfg.token}
                     onChange={(e) => setCfg({ ...cfg, token: e.target.value })}
                     placeholder="粘贴 github_pat_... 或 ghp_... 密钥"
-                    className="w-full rounded-xl border border-[#BDD9EC] bg-[#F8FCFF] pl-3 pr-9 py-2 text-xs text-[#153152] placeholder:text-[#8CA3BA] focus:border-[#0284C7] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] pl-3 pr-9 py-2 text-xs text-[#2B2A27] placeholder:text-[#ABA59B] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowToken((s) => !s)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#69849E] hover:text-[#153152] cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8E897F] hover:text-[#2B2A27] cursor-pointer"
                   >
                     {showToken ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -598,7 +598,7 @@ export function AdminApp() {
                   type="button"
                   disabled={verifying}
                   onClick={() => void handleVerifyAndSave()}
-                  className="btn-soft-blue shrink-0 px-4 py-2 text-xs font-semibold cursor-pointer"
+                  className="btn-mineral shrink-0 px-4 py-2 text-xs font-semibold cursor-pointer"
                 >
                   {verifying ? '验证中...' : '验证并连接'}
                 </button>
@@ -608,8 +608,8 @@ export function AdminApp() {
 
           {connStatus.text && (
             <div
-              className={`text-xs font-bold ${
-                connStatus.type === 'ok' ? 'text-[#15803D]' : 'text-[#DC2626]'
+              className={`text-xs font-semibold ${
+                connStatus.type === 'ok' ? 'text-[#315434]' : 'text-[#C85C54]'
               }`}
             >
               {connStatus.text}
@@ -618,23 +618,23 @@ export function AdminApp() {
         </section>
 
         {/* SECTION 2: UPLOAD HOSPITAL POSTS / VIDEOS / PPTs */}
-        <section className="cream-card p-6 sm:p-7 space-y-5">
+        <section className="paper-card p-6 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-extrabold text-[#153152]">
+              <h2 className="text-lg sm:text-xl font-bold text-[#2B2A27]">
                 第二步：发布广医五院宣教推文 / 视频 / 课题 PPT
               </h2>
-              <p className="mt-0.5 text-xs sm:text-sm text-[#546E88]">
+              <p className="mt-0.5 text-xs sm:text-sm text-[#625F58]">
                 支持挂载广医五院微信公众号推文链接、视频号科普视频链接，或直接拖拽上传 PPTX / PDF / MP4 / 海报图片。
               </p>
             </div>
 
-            <div className="inline-flex rounded-xl border-2 border-[#1E3A5F] bg-[#E8F5FD] p-1">
+            <div className="inline-flex rounded-2xl bg-[#F2EFE5] p-1">
               <button
                 type="button"
                 onClick={() => setUploadTab('link')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                  uploadTab === 'link' ? 'bg-[#0284C7] text-white' : 'text-[#284768]'
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+                  uploadTab === 'link' ? 'bg-[#2F3234] text-[#FAF9F4]' : 'text-[#58554E]'
                 }`}
               >
                 <Link2 className="h-3.5 w-3.5" />
@@ -643,8 +643,8 @@ export function AdminApp() {
               <button
                 type="button"
                 onClick={() => setUploadTab('file')}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                  uploadTab === 'file' ? 'bg-[#EA580C] text-white' : 'text-[#284768]'
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+                  uploadTab === 'file' ? 'bg-[#F4D57A] text-[#352A14]' : 'text-[#58554E]'
                 }`}
               >
                 <FileUp className="h-3.5 w-3.5" />
@@ -668,8 +668,8 @@ export function AdminApp() {
                 }}
                 className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition ${
                   dragOver
-                    ? 'border-[#0284C7] bg-[#E0F2FE]'
-                    : 'border-[#7DD3FC] bg-[#F5FAFE] hover:border-[#0284C7]'
+                    ? 'border-[#3C6E8A] bg-[#E8F1F5]/70'
+                    : 'border-[#D5CFC2] bg-[#FAF9F4] hover:border-[#3C6E8A]'
                 }`}
               >
                 <input
@@ -678,20 +678,20 @@ export function AdminApp() {
                   onChange={(e) => handleFileChosen(e.target.files?.[0] ?? null)}
                   className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
                 />
-                <UploadCloud className="mx-auto h-9 w-9 text-[#0284C7]" />
+                <UploadCloud className="mx-auto h-9 w-9 text-[#3C6E8A]" strokeWidth={1.6} />
                 {selectedFile ? (
                   <div className="mt-2 space-y-1">
-                    <div className="text-sm font-extrabold text-[#0369A1]">{selectedFile.name}</div>
-                    <div className="text-xs text-[#546E88]">
+                    <div className="text-sm font-bold text-[#23495E]">{selectedFile.name}</div>
+                    <div className="text-xs text-[#625F58]">
                       大小：{formatFileSize(selectedFile.size)}（点击或重新拖拽可更换）
                     </div>
                   </div>
                 ) : (
                   <div className="mt-2 space-y-1">
-                    <div className="text-sm font-extrabold text-[#153152]">
+                    <div className="text-sm font-bold text-[#2B2A27]">
                       点击选择或拖拽 PPT / PDF / MP4 科普视频 / 海报图片到此处
                     </div>
-                    <div className="text-xs text-[#647E99]">
+                    <div className="text-xs text-[#8E897F]">
                       云端直传支持单文件最大 24 MB；更大体积视频建议传至视频号/B站/网盘后用左侧「挂载链接」发布
                     </div>
                   </div>
@@ -699,23 +699,23 @@ export function AdminApp() {
               </div>
             ) : (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#1E3A5F]">
-                  推文或视频链接（广医五院公众号文章 URL / 视频号 / B站 / 腾讯文档 / 网盘）<span className="text-[#EA580C]">*</span>
+                <label className="text-xs font-semibold text-[#3F3D38]">
+                  推文或视频链接（广医五院公众号文章 URL / 视频号 / B站 / 腾讯文档 / 网盘）<span className="text-[#D47847]">*</span>
                 </label>
                 <input
                   type="url"
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
                   placeholder="https://mp.weixin.qq.com/s/..."
-                  className="w-full rounded-xl border-2 border-[#BDD9EC] bg-[#F8FCFF] px-4 py-2.5 text-sm text-[#153152] focus:border-[#0284C7] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] px-4 py-2.5 text-sm text-[#2B2A27] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
                 />
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-bold text-[#1E3A5F]">
-                  展示标题 <span className="text-[#EA580C]">*</span>
+                <label className="text-xs font-semibold text-[#3F3D38]">
+                  展示标题 <span className="text-[#D47847]">*</span>
                 </label>
                 <input
                   type="text"
@@ -723,26 +723,26 @@ export function AdminApp() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="例如：【广医五院康复科】低头族颈椎自救指南 / 大创中期答辩 PPT"
-                  className="w-full rounded-xl border-2 border-[#BDD9EC] bg-[#F8FCFF] px-3.5 py-2.5 text-sm text-[#153152] focus:border-[#0284C7] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] px-3.5 py-2.5 text-sm text-[#2B2A27] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#1E3A5F]">来源渠道标注</label>
+                <label className="text-xs font-semibold text-[#3F3D38]">来源渠道标注</label>
                 <input
                   type="text"
                   maxLength={40}
                   value={channelSource}
                   onChange={(e) => setChannelSource(e.target.value)}
                   placeholder="广医五院公众号 / 视频号"
-                  className="w-full rounded-xl border-2 border-[#BDD9EC] bg-[#F8FCFF] px-3.5 py-2.5 text-sm text-[#153152] focus:border-[#0284C7] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] px-3.5 py-2.5 text-sm text-[#2B2A27] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Category Selector */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#1E3A5F]">所属栏目分类</label>
+              <label className="text-xs font-semibold text-[#3F3D38]">所属栏目分类</label>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(MATERIAL_CATEGORIES) as MaterialCategory[]).map((cat) => {
                   const active = category === cat;
@@ -751,10 +751,10 @@ export function AdminApp() {
                       key={cat}
                       type="button"
                       onClick={() => handleCategoryChange(cat)}
-                      className={`rounded-xl border-2 px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                      className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                         active
-                          ? 'border-[#0284C7] bg-[#0284C7] text-white'
-                          : 'border-[#C5DDF0] bg-[#F5FAFE] text-[#2B4B6C] hover:border-[#0284C7]'
+                          ? 'border-[#2F3234] bg-[#2F3234] text-[#FAF9F4]'
+                          : 'border-[#E6E1D5] bg-[#FAF9F4] text-[#58554E] hover:bg-[#F2EFE5]'
                       }`}
                     >
                       {MATERIAL_CATEGORIES[cat].label}
@@ -764,9 +764,9 @@ export function AdminApp() {
               </div>
             </div>
 
-            {/* Stratified Target Tier Matching (Word Doc Page 2) */}
+            {/* Stratified Target Tier Matching */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#1E3A5F]">
+              <label className="text-xs font-semibold text-[#3F3D38]">
                 推荐匹配的患者 NDI 分层（前端将自动向对应分层患者高亮推荐本条内容）
               </label>
               <div className="flex flex-wrap gap-2">
@@ -777,10 +777,10 @@ export function AdminApp() {
                       key={tier}
                       type="button"
                       onClick={() => toggleTier(tier)}
-                      className={`rounded-xl border-2 px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                      className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                         active
-                          ? 'border-[#EA580C] bg-[#FFF2E5] text-[#C2410C]'
-                          : 'border-[#D4E6F4] bg-white text-[#4A6682] hover:border-[#FB923C]'
+                          ? 'border-[#E5C66D] bg-[#F4D57A] text-[#352A14]'
+                          : 'border-[#E6E1D5] bg-white text-[#625F58] hover:bg-[#F2EFE5]'
                       }`}
                     >
                       {active ? `✓ ${TARGET_TIER_LABELS[tier]}` : TARGET_TIER_LABELS[tier]}
@@ -792,35 +792,35 @@ export function AdminApp() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div className="space-y-1.5 sm:col-span-2">
-                <label className="text-xs font-bold text-[#1E3A5F]">内容摘要（选填）</label>
+                <label className="text-xs font-semibold text-[#3F3D38]">内容摘要（选填）</label>
                 <textarea
                   rows={2}
                   maxLength={240}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="简要介绍推文核心要点、视频时长或 PPT 版本信息..."
-                  className="w-full rounded-xl border-2 border-[#BDD9EC] bg-[#F8FCFF] px-3.5 py-2 text-sm text-[#153152] focus:border-[#0284C7] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] px-3.5 py-2 text-sm text-[#2B2A27] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#1E3A5F]">上传人署名</label>
+                <label className="text-xs font-semibold text-[#3F3D38]">上传人署名</label>
                 <input
                   type="text"
                   maxLength={32}
                   value={uploader}
                   onChange={(e) => setUploader(e.target.value)}
-                  className="w-full rounded-xl border-2 border-[#BDD9EC] bg-[#F8FCFF] px-3.5 py-2 text-sm text-[#153152] focus:border-[#0284C7] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] px-3.5 py-2 text-sm text-[#2B2A27] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#1E3A5F] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#3F3D38] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={pinned}
                   onChange={(e) => setPinned(e.target.checked)}
-                  className="h-4 w-4 accent-[#EA580C]"
+                  className="h-4 w-4 accent-[#3C6E8A]"
                 />
                 <span>置顶展示在宣教栏目最前面</span>
               </label>
@@ -828,7 +828,7 @@ export function AdminApp() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-soft-butter inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold cursor-pointer disabled:opacity-60"
+                className="btn-apricot inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
                 <UploadCloud className="h-4.5 w-4.5" />
                 <span>
@@ -844,13 +844,13 @@ export function AdminApp() {
         </section>
 
         {/* SECTION 3: MANAGE PUBLISHED ITEMS & ANNOUNCEMENT */}
-        <section className="cream-card p-6 space-y-5">
+        <section className="paper-card p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-extrabold text-[#153152]">
+              <h2 className="text-lg font-bold text-[#2B2A27]">
                 第三步：已发布宣教与资料管理（共 {allItems.length} 条）
               </h2>
-              <p className="text-xs text-[#5B7590]">
+              <p className="text-xs text-[#7D786F]">
                 随时调整前端广医五院宣教栏公告、切换置顶或删除旧版 PPT/推文。
               </p>
             </div>
@@ -858,22 +858,22 @@ export function AdminApp() {
               type="button"
               disabled={loadingList}
               onClick={() => void loadMaterialsList(cfg, cloudConnected)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#B8DAF0] bg-[#F2FAFF] px-3 py-1.5 text-xs font-bold text-[#0369A1] hover:bg-[#E0F2FE] cursor-pointer"
+              className="btn-paper inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? 'animate-spin' : ''}`} />
               <span>刷新列表</span>
             </button>
           </div>
 
-          <div className="rounded-2xl border border-[#C6E3F6] bg-[#F5FAFE] p-4 space-y-3">
-            <div className="text-xs font-extrabold text-[#0369A1]">前端宣教栏目顶部公告文案</div>
+          <div className="rounded-2xl bg-[#F2EFE5] p-4 space-y-3">
+            <div className="text-xs font-bold text-[#23495E]">前端宣教栏目顶部公告文案</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 value={projectTitle}
                 onChange={(e) => setProjectTitle(e.target.value)}
                 placeholder="栏目标题"
-                className="rounded-xl border border-[#BDD9EC] bg-white px-3 py-2 text-xs text-[#153152] focus:border-[#0284C7] focus:outline-none"
+                className="rounded-xl border border-[#E6E1D5] bg-white px-3 py-2 text-xs text-[#2B2A27] focus:border-[#3C6E8A] focus:outline-none"
               />
               <div className="flex gap-2">
                 <input
@@ -881,13 +881,13 @@ export function AdminApp() {
                   value={announcement}
                   onChange={(e) => setAnnouncement(e.target.value)}
                   placeholder="宣教栏说明文案"
-                  className="flex-1 rounded-xl border border-[#BDD9EC] bg-white px-3 py-2 text-xs text-[#153152] focus:border-[#0284C7] focus:outline-none"
+                  className="flex-1 rounded-xl border border-[#E6E1D5] bg-white px-3 py-2 text-xs text-[#2B2A27] focus:border-[#3C6E8A] focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={savingMeta || !cloudConnected}
                   onClick={() => void handleSaveAnnouncement()}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#0284C7] px-3.5 py-2 text-xs font-extrabold text-white disabled:opacity-45 cursor-pointer"
+                  className="btn-ink inline-flex shrink-0 items-center gap-1 px-4 py-2 text-xs font-medium disabled:opacity-45 cursor-pointer"
                 >
                   <Save className="h-3.5 w-3.5" />
                   <span>{savingMeta ? '保存中' : '保存公告'}</span>
@@ -903,30 +903,30 @@ export function AdminApp() {
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-[#CBE3F4] bg-[#FAFDFE] p-4"
+                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-[#E6E1D5] bg-[#FAF9F4] p-4"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${cat.badgeClass}`}>
+                      <span className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold ${cat.badgeClass}`}>
                         {cat.shortLabel}
                       </span>
                       {item.pinned && (
-                        <span className="rounded-full bg-[#FFEDD5] px-2 py-0.5 text-[10px] font-bold text-[#C2410C]">
+                        <span className="rounded-lg bg-[#FDF5DE] px-2 py-0.5 text-[10px] font-semibold text-[#8E4722]">
                           置顶
                         </span>
                       )}
                       {item.localOnly && (
-                        <span className="rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[10px] font-bold text-[#B91C1C]">
+                        <span className="rounded-lg bg-[#FBF0EE] px-2 py-0.5 text-[10px] font-semibold text-[#963B35]">
                           仅本机预览
                         </span>
                       )}
-                      <span className="text-sm font-extrabold text-[#153152] truncate">{item.title}</span>
+                      <span className="text-sm font-bold text-[#2B2A27] truncate">{item.title}</span>
                     </div>
-                    <div className="text-[11px] text-[#5F7891] flex flex-wrap gap-2">
+                    <div className="text-[11px] text-[#7D786F] flex flex-wrap gap-2">
                       {item.channelSource && <span>{item.channelSource}</span>}
-                      <span>• {item.uploader}</span>
-                      {item.fileSize ? <span>• {formatFileSize(item.fileSize)}</span> : null}
-                      {manifestSha && !item.localOnly && <span className="text-[#15803D]">• 云端已发布</span>}
+                      <span>· {item.uploader}</span>
+                      {item.fileSize ? <span>· {formatFileSize(item.fileSize)}</span> : null}
+                      {manifestSha && !item.localOnly && <span className="text-[#315434]">· 云端已发布</span>}
                     </div>
                   </div>
 
@@ -935,7 +935,7 @@ export function AdminApp() {
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#B8DAF0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#0369A1] hover:bg-[#E0F2FE]"
+                      className="btn-mineral inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold"
                     >
                       {item.sourceType === 'file' ? (
                         <Download className="h-3.5 w-3.5" />
@@ -948,7 +948,7 @@ export function AdminApp() {
                     <button
                       type="button"
                       onClick={() => void handleTogglePin(item)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#FDBA74] bg-[#FFF7ED] px-2.5 py-1.5 text-xs font-bold text-[#C2410C] hover:bg-[#FFEDD5] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#EED99C] bg-[#FDF5DE] px-2.5 py-1.5 text-xs font-semibold text-[#6B501B] hover:bg-[#F4D57A] cursor-pointer"
                     >
                       {item.pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
                       <span>{item.pinned ? '取消置顶' : '置顶'}</span>
@@ -957,7 +957,7 @@ export function AdminApp() {
                     <button
                       type="button"
                       onClick={() => void handleDeleteItem(item)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-2.5 py-1.5 text-xs font-bold text-[#B91C1C] hover:bg-[#FEE2E2] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[#EACBC6] bg-[#FBF0EE] px-2.5 py-1.5 text-xs font-semibold text-[#963B35] hover:bg-[#F5E0DC] cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>删除</span>

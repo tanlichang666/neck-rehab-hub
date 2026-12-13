@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
-  Award,
   Bell,
+  Gem,
   LogOut,
   MoreVertical,
 } from 'lucide-react';
@@ -16,6 +16,7 @@ import {
 import { hasAnyRedFlag, NDI_LEVEL_GUIDANCE } from '../utils/scoring';
 import { calmAudio } from '../utils/sound';
 import { getTodayDateStr } from '../utils/storage';
+import { HomePostureIllustration } from './EditorialIllustrations';
 
 interface MinimalAppHomeProps {
   account: PatientAccount;
@@ -52,6 +53,7 @@ export const MinimalAppHome: React.FC<MinimalAppHomeProps> = ({
   const guidance = latestNDI ? NDI_LEVEL_GUIDANCE[latestNDI.level] : null;
   const redFlag = hasAnyRedFlag(profile);
   const checkedToday = checkIns.some((c) => c.date === getTodayDateStr());
+  const isClinicalCaution = redFlag || latestNDI?.level === 'moderate_severe';
 
   const handleTapArt = () => {
     const next = !showRelief;
@@ -61,30 +63,30 @@ export const MinimalAppHome: React.FC<MinimalAppHomeProps> = ({
   };
 
   return (
-    <div className="min-h-[calc(100vh-24px)] flex flex-col justify-between px-7 py-8 sm:px-9">
-      {/* ================= TOP AIRY BAR (NeckGo Cream Rhythm) ================= */}
+    <div className="min-h-[calc(100vh-48px)] flex flex-col justify-between px-7 py-8 sm:px-8 animate-fade-up">
+      {/* ================= TOP AIRY BAR (NeckGo Editorial Rhythm) ================= */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-baseline gap-2.5">
-            <h1 className="font-editorial text-[30px] font-semibold tracking-wider text-[#2F2C28] leading-none">
+            <h1 className="font-brand text-[31px] font-extrabold tracking-tight text-[#2B2A27] leading-none italic">
               颈享安康
             </h1>
-            <span className="text-[11px] tracking-widest text-[#8E867B]">
+            <span className="text-[11px] font-medium tracking-wider text-[#3C6E8A]">
               广医五院
             </span>
           </div>
 
-          {/* 3 Hairline Minimal Icons */}
+          {/* 3 Ultra-Clean Monochrome Line Icons */}
           <div className="relative flex items-center gap-1">
             <button
               type="button"
               onClick={onOpenBadges}
               title="打卡勋章"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#4D4841] hover:bg-[#F1ECE2] transition cursor-pointer"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#2B2A27] hover:bg-[#EFECE3] transition cursor-pointer"
             >
-              <Award className="h-[19px] w-[19px]" strokeWidth={1.6} />
+              <Gem className="h-[20px] w-[20px]" strokeWidth={1.65} />
               {!checkedToday && (
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#D99B66]" />
+                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#D47847]" />
               )}
             </button>
 
@@ -92,31 +94,31 @@ export const MinimalAppHome: React.FC<MinimalAppHomeProps> = ({
               type="button"
               onClick={onOpenReminder}
               title="打卡提醒"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#4D4841] hover:bg-[#F1ECE2] transition cursor-pointer"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#2B2A27] hover:bg-[#EFECE3] transition cursor-pointer"
             >
-              <Bell className="h-[19px] w-[19px]" strokeWidth={1.6} />
+              <Bell className="h-[20px] w-[20px]" strokeWidth={1.65} />
               {!reminder.enabled && (
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#7AA6BA]" />
+                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#3C6E8A]" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => setShowAccountMenu((v) => !v)}
-              title="档案设置"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[#4D4841] hover:bg-[#F1ECE2] transition cursor-pointer"
+              title="更多与档案"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[#2B2A27] hover:bg-[#EFECE3] transition cursor-pointer"
             >
-              <MoreVertical className="h-[19px] w-[19px]" strokeWidth={1.6} />
+              <MoreVertical className="h-[20px] w-[20px]" strokeWidth={1.65} />
             </button>
 
             {showAccountMenu && (
-              <div className="absolute right-0 top-11 z-30 w-52 rounded-2xl border border-[#EAE3D7] bg-white p-2.5 shadow-[0_12px_32px_rgba(60,52,40,0.09)] space-y-1">
-                <div className="px-3 py-2 border-b border-[#F2ECE2]">
-                  <div className="text-sm font-semibold text-[#33302C] truncate">
+              <div className="absolute right-0 top-11 z-30 w-52 rounded-2xl border border-[#E6E1D5] bg-white p-2 shadow-[0_14px_36px_rgba(43,42,39,0.10)] space-y-1">
+                <div className="px-3 py-2 border-b border-[#F2EFE5]">
+                  <div className="text-sm font-semibold text-[#2B2A27] truncate">
                     {account.displayName}
                   </div>
-                  <div className="text-[11px] text-[#9E978C] tabular-nums mt-0.5">
-                    {account.participantId}
+                  <div className="text-[11px] text-[#989389] tabular-nums mt-0.5">
+                    档案编号 {account.participantId}
                   </div>
                 </div>
                 <button
@@ -125,9 +127,19 @@ export const MinimalAppHome: React.FC<MinimalAppHomeProps> = ({
                     setShowAccountMenu(false);
                     onOpenNDIFollowUp();
                   }}
-                  className="w-full rounded-xl px-3 py-2 text-left text-xs font-medium text-[#4D4841] hover:bg-[#F7F4EE] cursor-pointer"
+                  className="w-full rounded-xl px-3 py-2 text-left text-xs font-medium text-[#3D3B36] hover:bg-[#F5F2EA] cursor-pointer"
                 >
-                  长期随访与数据导出
+                  长期随访与记录导出
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAccountMenu(false);
+                    onOpenReminder();
+                  }}
+                  className="w-full rounded-xl px-3 py-2 text-left text-xs font-medium text-[#3D3B36] hover:bg-[#F5F2EA] cursor-pointer"
+                >
+                  打卡与随访提醒设置
                 </button>
                 <button
                   type="button"
@@ -135,125 +147,121 @@ export const MinimalAppHome: React.FC<MinimalAppHomeProps> = ({
                     setShowAccountMenu(false);
                     onLogout();
                   }}
-                  className="flex w-full items-center gap-1.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#A65353] hover:bg-[#FAF1F1] cursor-pointer"
+                  className="flex w-full items-center gap-1.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#C85C54] hover:bg-[#FBF0EE] cursor-pointer"
                 >
-                  <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  <span>切换账号</span>
+                  <LogOut className="h-3.5 w-3.5" strokeWidth={1.7} />
+                  <span>切换用户档案</span>
                 </button>
               </div>
             )}
           </div>
         </div>
 
-        {/* Soft Breathing Subtitle */}
-        <p className="text-[17px] font-normal text-[#59534B]">
+        {/* Calm Human Tagline */}
+        <p className="text-[18px] font-normal text-[#3F3D38] tracking-wide">
           动动脖子，放松一下
         </p>
 
-        {/* Soft Butter-Cream Pill (Delicate, understated — echoing NeckGo!) */}
+        {/* Sunlit Apricot Compact Action Pill (Signature NeckGo Focal Accent) */}
         <div className="pt-0.5">
           <button
             type="button"
             onClick={onOpenNDIFollowUp}
-            className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-[13px] font-medium transition cursor-pointer ${
-              redFlag || latestNDI?.level === 'moderate_severe'
-                ? 'bg-[#F7E6E6] text-[#9A4242] hover:bg-[#F1D8D8]'
-                : 'bg-[#F4E6CC] text-[#664D29] hover:bg-[#ECDBBA]'
+            className={`inline-flex items-center gap-2 rounded-[14px] px-4 py-2.5 text-[13.5px] font-semibold transition cursor-pointer ${
+              isClinicalCaution
+                ? 'bg-[#FBF0EE] text-[#963B35] border border-[#EACBC6] hover:bg-[#F6E4E1]'
+                : 'bg-[#F4D57A] text-[#352A14] hover:bg-[#ECC862]'
             }`}
           >
             <span>
               {redFlag
                 ? '安全提醒 · 查看线下就诊指引'
                 : guidance
-                  ? `${guidance.label} · 长期随访复评`
+                  ? `${guidance.label} · 随访复评`
                   : '完善我的颈椎测试'}
             </span>
           </button>
         </div>
       </div>
 
-      {/* ================= MASSIVE BREATHABLE CENTERPIECE ART ================= */}
-      <div className="my-6 flex flex-col items-center">
+      {/* ================= ZERO-LATENCY FLOATING EDITORIAL SVG ================= */}
+      <div className="my-3 flex flex-col items-center">
         <button
           type="button"
           onClick={handleTapArt}
-          className="group relative w-full max-w-[320px] cursor-pointer focus:outline-none"
+          className="group w-full cursor-pointer focus:outline-none"
+          aria-label="轻触切换久坐低头与坐直舒展姿态示意"
         >
-          <div className="relative aspect-[4/4] w-full">
-            <img
-              src="./art/ins-home-hero.jpg"
-              alt="颈部疲劳手绘水彩插画"
-              className={`absolute inset-0 h-full w-full object-contain mix-blend-multiply transition-all duration-700 ${
-                showRelief ? 'opacity-0 scale-[0.98]' : 'opacity-100 scale-100'
-              }`}
-            />
-            <img
-              src="./art/ins-home-relief.jpg"
-              alt="坐直舒颈手绘水彩插画"
-              className={`absolute inset-0 h-full w-full object-contain mix-blend-multiply transition-all duration-700 ${
-                showRelief ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'
-              }`}
-            />
-          </div>
+          <HomePostureIllustration relaxed={showRelief} />
         </button>
 
-        <div className="mt-1 text-[12px] text-[#9E978C] tracking-wide">
-          {showRelief ? '坐直微收下巴，放松双肩' : '轻触画面 · 切换坐直舒展示意'}
-          <span className="mx-2 text-[#DCD5C9]">·</span>
-          <span>{checkedToday ? '今日已打卡' : `已累计 ${checkIns.length} 天`}</span>
+        <div className="mt-0.5 flex items-center gap-2 text-[12px] text-[#989389]">
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                showRelief ? 'bg-[#7FA876]' : 'bg-[#D47847]'
+              }`}
+            />
+            <span>{showRelief ? '坐直微收下巴，放松双肩' : '轻触人物 · 切换坐直舒展示意'}</span>
+          </span>
+          <span className="text-[#DCD6C9]">/</span>
+          <span className="tabular-nums">
+            {checkedToday ? '今日已打卡' : `累计 ${checkIns.length} 天`}
+          </span>
         </div>
       </div>
 
-      {/* ================= QUIET MINIMAL BOTTOM ACTIONS (NO DARK OVALS!) ================= */}
-      <div className="space-y-4">
-        {/* Clean Text Link Divider Row */}
-        <div className="flex items-center justify-center gap-5 text-[13px] font-medium text-[#5B554D]">
+      {/* ================= CLEAN MINIMAL NAVIGATION & DEEP INK ANCHOR CTA ================= */}
+      <div className="space-y-5 pt-2">
+        {/* Minimal Slash-Separated Inline Text Strip (Exact NeckGo Rhythm) */}
+        <div className="flex items-center justify-center gap-4 text-[14px] font-medium text-[#3F3D38]">
           <button
             type="button"
             onClick={onOpenVideos}
-            className="relative hover:text-[#2F5B6D] transition cursor-pointer"
+            className="relative hover:text-[#3C6E8A] transition cursor-pointer"
           >
             <span>五院科普</span>
             {promoCount > 0 && (
-              <span className="absolute -right-2 -top-0.5 h-1.5 w-1.5 rounded-full bg-[#D99B66]" />
+              <span className="absolute -right-2.5 -top-0.5 h-2 w-2 rounded-full bg-[#D86A5E]" />
             )}
           </button>
-          <span className="text-[#DFD8CC]">|</span>
+          <span className="text-[#D4CEC2] font-light">/</span>
           <button
             type="button"
             onClick={onOpenNDIFollowUp}
-            className="hover:text-[#2F5B6D] transition cursor-pointer"
+            className="hover:text-[#3C6E8A] transition cursor-pointer"
           >
             <span>长期随访</span>
           </button>
-          <span className="text-[#DFD8CC]">|</span>
+          <span className="text-[#D4CEC2] font-light">/</span>
           <button
             type="button"
             onClick={onOpenBadges}
-            className="hover:text-[#2F5B6D] transition cursor-pointer"
+            className="hover:text-[#3C6E8A] transition cursor-pointer"
           >
-            <span>我的勋章</span>
+            <span>我的成就</span>
           </button>
         </div>
 
-        {/* Soft Mist-Blue Primary Button (Clean rounded rectangle, light & soothing!) */}
-        <button
-          type="button"
-          onClick={onOpenGames}
-          className="btn-soft-blue w-full py-3.5 px-6 text-[15px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <span>开启训练小游戏</span>
-          <ArrowRight className="h-4 w-4" strokeWidth={1.7} />
-        </button>
+        {/* Anchored Deep Mineral Charcoal CTA Button */}
+        <div className="space-y-3 text-center">
+          <button
+            type="button"
+            onClick={onOpenGames}
+            className="btn-ink w-full py-4 px-6 text-[16px] font-medium inline-flex items-center justify-center gap-2.5 cursor-pointer"
+          >
+            <span>开启颈椎守护</span>
+            <ArrowRight className="h-4.5 w-4.5" strokeWidth={1.9} />
+          </button>
 
-        {/* Whisper-Light Milk-White Secondary Button */}
-        <button
-          type="button"
-          onClick={onOpenVideos}
-          className="btn-soft-ghost w-full py-3.5 px-6 text-[15px] font-medium inline-flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <span>广医五院科普视频与推文</span>
-        </button>
+          <button
+            type="button"
+            onClick={onOpenVideos}
+            className="inline-flex items-center gap-1.5 py-1 text-[13px] font-medium text-[#3C6E8A] hover:text-[#23495E] transition cursor-pointer"
+          >
+            <span>广医五院科普视频与推文专栏</span>
+          </button>
+        </div>
       </div>
     </div>
   );

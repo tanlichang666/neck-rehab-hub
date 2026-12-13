@@ -67,8 +67,8 @@ export const NDI_LEVEL_GUIDANCE: Record<NDIDisabilityLevel, NDILevelGuidance> = 
     label: '无残疾 · 预防为主',
     scoreRangeLabel: '0—4 分',
     pctRangeLabel: '0%—8%',
-    badgeColor: 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]',
-    accentHex: '#0284C7',
+    badgeColor: 'bg-[#EAF3E7] text-[#315434] border-[#D0E3CB]',
+    accentHex: '#6F9E68',
     oneLineExplanation:
       '【自我管理分层建议】您目前的颈部功能状态保持良好，建议以“低门槛打断久坐、日常温和预防”为主，防止长期低头诱发慢性劳损。',
     canStartDailyGame: true,
@@ -91,8 +91,8 @@ export const NDI_LEVEL_GUIDANCE: Record<NDIDisabilityLevel, NDILevelGuidance> = 
     label: '轻度功能障碍',
     scoreRangeLabel: '5—14 分',
     pctRangeLabel: '10%—28%',
-    badgeColor: 'bg-[#DCFCE7] text-[#15803D] border-[#86EFAC]',
-    accentHex: '#16A34A',
+    badgeColor: 'bg-[#E8F1F5] text-[#23495E] border-[#CEE0EA]',
+    accentHex: '#3C6E8A',
     oneLineExplanation:
       '【自我管理分层建议】您已出现轻度颈部不适困扰，非常适合通过“日常活动游戏打断久坐 + 规律麦肯基预防序列”进行自我管理。',
     canStartDailyGame: true,
@@ -115,8 +115,8 @@ export const NDI_LEVEL_GUIDANCE: Record<NDIDisabilityLevel, NDILevelGuidance> = 
     label: '中度功能障碍',
     scoreRangeLabel: '15—24 分',
     pctRangeLabel: '30%—48%',
-    badgeColor: 'bg-[#FFEDD5] text-[#C2410C] border-[#FDBA74]',
-    accentHex: '#EA580C',
+    badgeColor: 'bg-[#FDF5DE] text-[#6B501B] border-[#EED99C]',
+    accentHex: '#D47847',
     oneLineExplanation:
       '【自我管理分层建议】颈部不适已对您的部分日常工作或睡眠造成影响，建议以“结构化麦肯基坐位序列训练”为核心，严格按临床顺序慢速无痛打卡。',
     canStartDailyGame: true,
@@ -139,8 +139,8 @@ export const NDI_LEVEL_GUIDANCE: Record<NDIDisabilityLevel, NDILevelGuidance> = 
     label: '中重度功能障碍',
     scoreRangeLabel: '25 分及以上',
     pctRangeLabel: '≥50%',
-    badgeColor: 'bg-[#FEE2E2] text-[#B91C1C] border-[#FCA5A5]',
-    accentHex: '#DC2626',
+    badgeColor: 'bg-[#FBF0EE] text-[#963B35] border-[#EACBC6]',
+    accentHex: '#C85C54',
     oneLineExplanation:
       '【自我管理分层建议】您的评估结果提示颈部不适对日常生活影响较明显，线上游戏干预不能替代线下临床诊疗，系统已为您暂停自主游戏训练，建议优先线下就诊。',
     canStartDailyGame: false,
@@ -297,27 +297,27 @@ export function describeVAS(score: number): {
     return {
       label: '无痛 (0分)',
       vrsText: '颈部放松舒适，无明显疼痛感。',
-      colorClass: 'text-[#0369A1] bg-[#E0F2FE] border-[#7DD3FC]',
+      colorClass: 'text-[#315434] bg-[#EAF3E7] border-[#D0E3CB]',
     };
   }
   if (score <= 3) {
     return {
       label: `轻度疼痛 (${score}分)`,
       vrsText: 'VRS参考：有疼痛但可忍受，生活正常，睡眠无干扰。',
-      colorClass: 'text-[#15803D] bg-[#DCFCE7] border-[#86EFAC]',
+      colorClass: 'text-[#23495E] bg-[#E8F1F5] border-[#CEE0EA]',
     };
   }
   if (score <= 6) {
     return {
       label: `中度疼痛 (${score}分)`,
       vrsText: 'VRS参考：疼痛较明显，可能干扰专注或睡眠，请留意休息与评估。',
-      colorClass: 'text-[#C2410C] bg-[#FFEDD5] border-[#FDBA74]',
+      colorClass: 'text-[#8E4722] bg-[#FBECE3] border-[#EED2C2]',
     };
   }
   return {
     label: `重度疼痛 (${score}分)`,
     vrsText: 'VRS参考：疼痛剧烈难以忍受或明显影响睡眠，建议停止训练并线下就诊。',
-    colorClass: 'text-[#B91C1C] bg-[#FEE2E2] border-[#FCA5A5]',
+    colorClass: 'text-[#963B35] bg-[#FBF0EE] border-[#EACBC6]',
   };
 }
 
