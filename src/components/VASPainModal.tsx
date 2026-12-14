@@ -7,8 +7,22 @@ import { describeVAS } from '../utils/scoring';
 interface VASPainModalProps {
   title?: string;
   subtitle?: string;
-  onSubmit: (vasScore: number, painChange: PainChangeStatus, note: string) => void;
+  onSubmit: (
+    vasScore: number,
+    painChange: PainChangeStatus,
+    note: string,
+    discomfortFeedback: string[]
+  ) => void;
 }
+
+const DISCOMFORT_FEEDBACK_OPTIONS = [
+  '做完很轻松，无不适',
+  '后颈部略酸紧',
+  '双侧肩背发紧',
+  '仰头/转头时牵拉感',
+  '轻微头晕或发胀',
+  '手臂麻木或放射痛',
+];
 
 const FACE_LEVELS = [
   { score: 0, label: '0 无痛', mouth: 'M 14 27 Q 20 33 26 27', brow: 'flat', color: '#6F9E68' },
@@ -20,16 +34,34 @@ const FACE_LEVELS = [
 ];
 
 export const VASPainModal: React.FC<VASPainModalProps> = ({
-  title = '训练后疼痛自评（VAS 0—10 分）',
-  subtitle = '结合视觉模拟评分法（VAS）与面部表情量表，如实记录本次练习后的颈部感受。',
+  title = '练后体感与不适反馈',
+  subtitle = '快速记录疼痛评分与做完后的体感，帮助追踪安全与改善。',
   onSubmit,
 }) => {
   const [vasScore, setVasScore] = useState<number>(1);
   const [painChange, setPainChange] = useState<PainChangeStatus>('better_or_same');
+  const [discomfortFeedback, setDiscomfortFeedback] = useState<string[]>(['做完很轻松，无不适']);
   const [note, setNote] = useState('');
 
+  const toggleFeedback = (opt: string) => {
+    if (opt === '做完很轻松，无不适') {
+      setDiscomfortFeedback(['做完很轻松，无不适']);
+      return;
+    }
+    setDiscomfortFeedback((prev) => {
+      const cleaned = prev.filter((x) => x !== '做完很轻松，无不适');
+      const next = cleaned.includes(opt)
+        ? cleaned.filter((x) => x !== opt)
+        : [...cleaned, opt];
+      return next.length === 0 ? ['做完很轻松，无不适'] : next;
+    });
+  };
+
   const vasDesc = describeVAS(vasScore);
-  const needsClinicAlert = vasScore >= 7 || painChange === 'markedly_worse';
+  const hasAlertSymptom =
+    discomfortFeedback.includes('手臂麻木或放射痛') ||
+    discomfortFeedback.includes('轻微头晕或发胀');
+  const needsClinicAlert = vasScore >= 7 || painChange === 'markedly_worse' || hasAlertSymptom;
 
   return (
     <div className="rounded-3xl border border-[#E6E1D5] bg-white p-5 sm:p-7 space-y-6">
@@ -164,10 +196,41 @@ export const VASPainModal: React.FC<VASPainModalProps> = ({
         </div>
       </div>
 
+      {/* Post-Training Discomfort Area Feedback (Yang Yiqi) */}
+      <div className="space-y-2.5">
+        <div className="text-sm font-semibold text-[#2B2A27]">
+          做完后体验 / 哪里不适？（可多选）
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {DISCOMFORT_FEEDBACK_OPTIONS.map((opt) => {
+            const active = discomfortFeedback.includes(opt);
+            const isDanger = opt === '手臂麻木或放射痛' || opt === '轻微头晕或发胀';
+            return (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => toggleFeedback(opt)}
+                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  active
+                    ? isDanger
+                      ? 'border-[#C85C54] bg-[#FBF0EE] text-[#963B35]'
+                      : opt === '做完很轻松，无不适'
+                        ? 'border-[#7FA876] bg-[#EAF3E7] text-[#315434]'
+                        : 'border-[#E5C66D] bg-[#F4D57A] text-[#352A14]'
+                    : 'border-[#E6E1D5] bg-[#FAF9F4] text-[#58554E] hover:bg-white'
+                }`}
+              >
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Optional Note */}
       <div className="space-y-1.5">
         <label htmlFor="vas-note" className="text-xs font-semibold text-[#625F58]">
-          本次体感备注（选填，例如：左转时略紧、做完后肩背放松）
+          补充感受（选填）
         </label>
         <input
           id="vas-note"
@@ -175,7 +238,7 @@ export const VASPainModal: React.FC<VASPainModalProps> = ({
           maxLength={80}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="记录今日体感，方便下次对比或复诊反馈"
+          placeholder="例如：左转时略紧、做完后肩背放松"
           className="w-full rounded-xl border border-[#E6E1D5] bg-[#FAF9F4] px-3.5 py-2.5 text-sm text-[#2B2A27] focus:border-[#3C6E8A] focus:bg-white focus:outline-none"
         />
       </div>
@@ -187,22 +250,22 @@ export const VASPainModal: React.FC<VASPainModalProps> = ({
             <span>安全提示：请暂停后续训练并关注线下就诊</span>
           </div>
           <p>
-            您记录的疼痛较重或训练后出现明显加重/头晕手麻。请立即休息，切勿继续加练；建议前往{' '}
+            您记录了较重疼痛或头晕/手麻等不适。请立即休息，切勿继续加练；建议前往{' '}
             <strong>
               {CLINIC_REFERRAL_INFO.hospitalName} {CLINIC_REFERRAL_INFO.departments}
             </strong>
-            （或当地医院康复科/骨科）进行面对面评估。
+            进行面对面评估。
           </p>
         </div>
       )}
 
       <button
         type="button"
-        onClick={() => onSubmit(vasScore, painChange, note.trim())}
+        onClick={() => onSubmit(vasScore, painChange, note.trim(), discomfortFeedback)}
         className="btn-ink inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-[15.5px] font-medium cursor-pointer"
       >
         <CheckCircle2 className="h-5 w-5" />
-        <span>保存疼痛自评并生成今日完成记录</span>
+        <span>保存体验反馈并计入今日打卡</span>
       </button>
     </div>
   );

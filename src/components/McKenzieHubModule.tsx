@@ -45,7 +45,7 @@ export const McKenzieHubModule: React.FC<McKenzieHubModuleProps> = ({
           <ChevronLeft className="h-4.5 w-4.5" strokeWidth={1.9} />
         </button>
 
-        <span className="text-[16px] font-semibold text-[#2B2A27]">麦肯基坐位序列</span>
+        <span className="text-[16px] font-semibold text-[#2B2A27]">坐位护颈操（麦肯基）</span>
 
         <span className="absolute right-0 hidden sm:inline-block rounded-xl bg-[#E8F1F5] px-3 py-1 text-xs font-semibold text-[#23495E]">
           临床 5 步序列

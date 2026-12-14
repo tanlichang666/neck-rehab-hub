@@ -9,6 +9,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import {
+  CheckInRecord,
   FOLLOW_UP_STAGE_META,
   FollowUpStage,
   NDIAssessmentResult,
@@ -19,6 +20,7 @@ import {
 import {
   analyzeLongitudinalProgress,
   formatDuration,
+  getMonthlyRetestStatus,
   hasAnyRedFlag,
 } from '../utils/scoring';
 import { exportResearchDataJSON } from '../utils/storage';
@@ -32,6 +34,7 @@ interface NDIFollowUpHubProps {
   profile: UserProfile;
   ndiHistory: NDIAssessmentResult[];
   trainingHistory: TrainingSessionRecord[];
+  checkIns?: CheckInRecord[];
   startInBaselineFlow?: boolean;
   onUpdateProfile: (profile: UserProfile) => void;
   onCompleteNDI: (result: NDIAssessmentResult) => void;
@@ -69,6 +72,7 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
   profile,
   ndiHistory,
   trainingHistory,
+  checkIns = [],
   startInBaselineFlow = false,
   onUpdateProfile,
   onCompleteNDI,
@@ -88,6 +92,10 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
   const latestNDI = ndiHistory[0] ?? null;
   const chronological = useMemo(() => [...ndiHistory].reverse(), [ndiHistory]);
   const progress = useMemo(() => analyzeLongitudinalProgress(ndiHistory), [ndiHistory]);
+  const retestStatus = useMemo(
+    () => getMonthlyRetestStatus(latestNDI, checkIns),
+    [latestNDI, checkIns]
+  );
 
   const startStageAssessment = (stage: FollowUpStage) => {
     setSelectedStage(stage);
@@ -270,9 +278,16 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
 
         {screen === 'overview' && (
           <div className="space-y-6">
-            {/* Progress Insight */}
+            {/* Progress Insight + 30-Day Monthly Retest Tracker (Wu Zhiying) */}
             <div className="paper-oat p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#3C6E8A]">
+                  <span>
+                    {retestStatus.isDue
+                      ? `已满 ${retestStatus.daysSinceLast} 天 · 满月复评已到期`
+                      : `满月复评倒计时：还剩 ${retestStatus.daysRemaining} 天（使用满 1 个月自动提醒）`}
+                  </span>
+                </div>
                 <div className="flex items-center gap-2 text-sm font-bold text-[#2B2A27]">
                   {progress.status === 'worsened' ? (
                     <AlertTriangle className="h-4.5 w-4.5 text-[#C85C54]" strokeWidth={1.8} />
@@ -364,11 +379,20 @@ export const NDIFollowUpHub: React.FC<NDIFollowUpHubProps> = ({
                       className="rounded-2xl bg-[#FAF9F4] border border-[#E6E1D5] px-4 py-3 text-xs space-y-1"
                     >
                       <div className="flex justify-between text-[#2B2A27] font-semibold">
-                        <span>{rec.type === 'mckenzie' ? '麦肯基坐位序列' : '日常护颈活动'}</span>
+                        <span>
+                          {rec.type === 'mckenzie'
+                            ? '坐位护颈操（麦肯基）'
+                            : rec.type === 'starfighter'
+                              ? '星际护颈战机（体感）'
+                              : '日常护颈活动'}
+                        </span>
                         <span className="text-[#989389] tabular-nums">{formatDate(rec.timestamp)}</span>
                       </div>
                       <div className="text-[#625F58] tabular-nums">
-                        完成率 {rec.completionRate}% · 时长 {formatDuration(rec.durationSec)} · 疼痛自评 VAS {rec.vasScore}/10
+                        时长 {formatDuration(rec.durationSec)} · 疼痛自评 VAS {rec.vasScore}/10
+                        {rec.discomfortFeedback && rec.discomfortFeedback.length > 0
+                          ? ` · ${rec.discomfortFeedback.slice(0, 2).join('、')}`
+                          : ''}
                       </div>
                     </div>
                   ))}

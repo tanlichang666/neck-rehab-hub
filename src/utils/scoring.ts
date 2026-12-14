@@ -1,8 +1,10 @@
 import {
+  CheckInRecord,
   FollowUpStage,
   NDIAnswerValue,
   NDIAssessmentResult,
   NDIDisabilityLevel,
+  TrainingSessionRecord,
   UserProfile,
 } from '../types/clinical';
 import { NDI_MIN_REQUIRED_QUESTIONS, NDI_QUESTIONS } from '../data/ndiScale';
@@ -327,4 +329,73 @@ export function formatDuration(seconds: number): string {
   const secs = s % 60;
   if (mins === 0) return `${secs}秒`;
   return `${mins}分${secs.toString().padStart(2, '0')}秒`;
+}
+
+export function formatDurationCompact(seconds: number): { value: string; unit: string } {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return { value: String(s), unit: '秒' };
+  const mins = Math.round(s / 60);
+  if (mins < 60) return { value: String(mins), unit: '分钟' };
+  const hrs = (s / 3600).toFixed(1);
+  return { value: hrs, unit: '小时' };
+}
+
+export function computeTotalTrainingSec(history: TrainingSessionRecord[]): number {
+  return history.reduce((acc, rec) => acc + Math.max(0, rec.durationSec || 0), 0);
+}
+
+export function computeStreakDays(checkIns: CheckInRecord[]): number {
+  if (checkIns.length === 0) return 0;
+  const dateSet = new Set(checkIns.map((c) => c.date));
+  const d = new Date();
+  const fmt = (dt: Date) =>
+    `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(
+      dt.getDate()
+    ).padStart(2, '0')}`;
+  // Start counting from today if checked in today, else yesterday
+  if (!dateSet.has(fmt(d))) {
+    d.setDate(d.getDate() - 1);
+    if (!dateSet.has(fmt(d))) return 0;
+  }
+  let streak = 0;
+  while (dateSet.has(fmt(d))) {
+    streak += 1;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+/**
+ * 满月（30天）NDI 问卷复评提醒状态计算
+ */
+export function getMonthlyRetestStatus(
+  latestNDI: NDIAssessmentResult | null,
+  checkIns: CheckInRecord[]
+): {
+  daysSinceLast: number;
+  isDue: boolean;
+  daysRemaining: number;
+  triggerReason: 'ndi_30d' | 'usage_30d' | 'none';
+} {
+  const now = Date.now();
+  if (latestNDI?.timestamp) {
+    const days = Math.max(0, Math.floor((now - new Date(latestNDI.timestamp).getTime()) / 86400000));
+    return {
+      daysSinceLast: days,
+      isDue: days >= 30,
+      daysRemaining: Math.max(0, 30 - days),
+      triggerReason: days >= 30 ? 'ndi_30d' : 'none',
+    };
+  }
+  if (checkIns.length > 0) {
+    const oldest = checkIns[checkIns.length - 1];
+    const days = Math.max(0, Math.floor((now - new Date(oldest.date).getTime()) / 86400000));
+    return {
+      daysSinceLast: days,
+      isDue: days >= 30,
+      daysRemaining: Math.max(0, 30 - days),
+      triggerReason: days >= 30 ? 'usage_30d' : 'none',
+    };
+  }
+  return { daysSinceLast: 0, isDue: false, daysRemaining: 30, triggerReason: 'none' };
 }

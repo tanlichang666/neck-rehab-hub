@@ -33,6 +33,7 @@ import {
   loadAllAccounts,
   loadCheckIns,
   loadCurrentAccount,
+  loadElderMode,
   loadNDIHistory,
   loadProfile,
   loadReminderSettings,
@@ -40,6 +41,7 @@ import {
   loginOrCreateAccount,
   logoutAccount,
   recordTodayCheckIn,
+  saveElderMode,
   saveProfile,
   saveReminderSettings,
 } from './utils/storage';
@@ -94,6 +96,14 @@ export function App() {
   const [manifest, setManifest] = useState<MaterialsManifest>(EMPTY_MANIFEST);
   const [loadingManifest, setLoadingManifest] = useState<boolean>(true);
   const [showPreloader, setShowPreloader] = useState<boolean>(true);
+  const [elderMode, setElderMode] = useState<boolean>(() => loadElderMode());
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('elder-mode', elderMode);
+    saveElderMode(elderMode);
+  }, [elderMode]);
+
+  const handleToggleElderMode = () => setElderMode((prev) => !prev);
 
   const latestNDI = ndiHistory[0] ?? null;
 
@@ -178,7 +188,9 @@ export function App() {
     if (!account) return;
     setTrainingHistory(appendTrainingSession(account.accountKey, record));
     if (!record.stoppedEarlyForDiscomfort) {
-      setCheckIns(recordTodayCheckIn(account.accountKey, 'mckenzie'));
+      setCheckIns(
+        recordTodayCheckIn(account.accountKey, record.type === 'starfighter' ? 'starfighter' : 'mckenzie')
+      );
     }
   };
 
@@ -222,6 +234,8 @@ export function App() {
         {screen === 'splash' && (
           <AppSplashWelcome
             existingAccounts={existingAccounts}
+            elderMode={elderMode}
+            onToggleElderMode={handleToggleElderMode}
             onEnterAndTest={handleEnterFromSplash}
           />
         )}
@@ -288,7 +302,9 @@ export function App() {
             latestNDI={latestNDI}
             checkIns={checkIns}
             reminder={reminder}
-            promoCount={manifest.items.length}
+            elderMode={elderMode}
+            promoCount={manifest.items.filter((i) => i.category !== 'ppt').length}
+            onToggleElderMode={handleToggleElderMode}
             onOpenNDIFollowUp={() => go(latestNDI ? 'followup' : 'onboard_intake')}
             onOpenGames={() => go('games')}
             onOpenVideos={() => go('videos')}
@@ -305,7 +321,7 @@ export function App() {
             latestNDI={latestNDI}
             onStartStarfighter={handleEnterStarfighter}
             onStartMcKenzie={() => go('mckenzie')}
-            onGoNDI={() => go('followup')}
+            onGoNDI={() => go(latestNDI ? 'followup' : 'onboard_intake')}
             onBack={() => go('home')}
           />
         )}
@@ -327,7 +343,8 @@ export function App() {
             <StarfighterArcadeView
               profile={profile}
               latestNDI={latestNDI}
-              onGoNDI={() => go('followup')}
+              onSessionSaved={handleSaveTraining}
+              onGoNDI={() => go(latestNDI ? 'followup' : 'onboard_intake')}
               onGoHome={() => go('home')}
             />
           </div>
@@ -371,6 +388,7 @@ export function App() {
               profile={profile}
               ndiHistory={ndiHistory}
               trainingHistory={trainingHistory}
+              checkIns={checkIns}
               onUpdateProfile={handleUpdateProfile}
               onCompleteNDI={handleCompleteFollowUpNDI}
               onGoHome={() => go('home')}

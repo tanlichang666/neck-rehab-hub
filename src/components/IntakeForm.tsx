@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
   ShieldAlert,
 } from 'lucide-react';
 import { RED_FLAG_QUESTIONS } from '../data/ndiScale';
@@ -16,6 +18,7 @@ import {
   UserProfile,
 } from '../types/clinical';
 import { hasAnyRedFlag } from '../utils/scoring';
+import { NeckAnatomyPicker } from './NeckAnatomyPicker';
 
 interface IntakeFormProps {
   initialProfile: UserProfile;
@@ -44,6 +47,7 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
     redFlags: { ...initialProfile.redFlags },
   });
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [showOptionalHabits, setShowOptionalHabits] = useState<boolean>(false);
 
   const redFlagsComplete =
     profile.redFlags.progressiveArmNumbness !== null &&
@@ -131,12 +135,17 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
         </span>
       </div>
 
-      {/* Discomfort Areas */}
-      <section className="paper-card p-6 space-y-4">
+      {/* Discomfort Areas + Interactive Cervical Anatomy Map (Yang Yiqi) */}
+      <section className="paper-card p-5 sm:p-6 space-y-4">
         <div>
-          <h2 className="text-base font-bold text-[#2B2A27]">哪里感觉不太舒服？（可多选）</h2>
-          <p className="mt-1 text-xs text-[#8E897F]">帮助为您推荐更贴合的舒缓方式</p>
+          <h2 className="text-base font-bold text-[#2B2A27]">哪里感觉不太舒服？（可点图或多选）</h2>
+          <p className="mt-1 text-xs text-[#8E897F]">先对照简明解剖图定位不适部位，问卷结果更贴合</p>
         </div>
+
+        <NeckAnatomyPicker
+          selectedAreas={profile.discomfortAreas}
+          onToggleArea={toggleDiscomfortArea}
+        />
 
         <div className="flex flex-wrap gap-2">
           {DISCOMFORT_AREA_OPTIONS.map((area) => {
@@ -146,7 +155,7 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
                 key={area}
                 type="button"
                 onClick={() => toggleDiscomfortArea(area)}
-                className={`rounded-xl border px-3.5 py-2 text-xs sm:text-sm transition cursor-pointer ${
+                className={`rounded-xl border px-3 py-1.5 text-xs sm:text-sm transition cursor-pointer ${
                   active
                     ? 'border-[#E5C66D] bg-[#F4D57A] text-[#352A14] font-semibold'
                     : 'border-[#E6E1D5] bg-[#FAF9F4] text-[#58554E] hover:bg-[#F2EFE5]'
@@ -159,44 +168,14 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
         </div>
       </section>
 
-      {/* Optional Basic Info */}
-      <section className="paper-card p-6 space-y-5">
-        <div>
-          <h2 className="text-base font-bold text-[#2B2A27]">日常用颈习惯（选填）</h2>
-          <p className="mt-1 text-xs text-[#8E897F]">不参与量表计分，可快速点选或直接跳过</p>
-        </div>
-
-        {renderPillGroup('年龄段', AGE_OPTIONS, profile.ageGroup, (ageGroup) =>
-          setProfile({ ...profile, ageGroup })
-        )}
-        {renderPillGroup('性别', GENDER_OPTIONS, profile.gender, (gender) =>
-          setProfile({ ...profile, gender })
-        )}
-        {renderPillGroup('日均屏幕时长', DURATION_OPTIONS, profile.screenTime, (screenTime) =>
-          setProfile({ ...profile, screenTime })
-        )}
-        {renderPillGroup('日均久坐时长', DURATION_OPTIONS, profile.sedentaryTime, (sedentaryTime) =>
-          setProfile({ ...profile, sedentaryTime })
-        )}
-        {renderPillGroup('既往颈痛史', PAIN_HISTORY_OPTIONS, profile.neckPainHistory, (neckPainHistory) =>
-          setProfile({ ...profile, neckPainHistory })
-        )}
-        {renderPillGroup(
-          '是否曾被诊断颈椎疾病',
-          DIAGNOSED_OPTIONS,
-          profile.diagnosedCervical,
-          (diagnosedCervical) => setProfile({ ...profile, diagnosedCervical })
-        )}
-      </section>
-
-      {/* Mandatory 3 Red Flags */}
-      <section className="rounded-[22px] border border-[#EACBC6] bg-[#FBF0EE]/70 p-6 space-y-4">
+      {/* Mandatory 3 Red Flags Placed Prominently Right Below Anatomy */}
+      <section className="rounded-[22px] border border-[#EACBC6] bg-[#FBF0EE]/70 p-5 sm:p-6 space-y-4">
         <div className="flex items-start gap-2.5">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#C85C54]" strokeWidth={1.8} />
           <div>
             <h2 className="text-base font-bold text-[#4A2522]">安全前置筛查（必答 3 题）</h2>
             <p className="mt-1 text-xs text-[#7F5652] leading-relaxed">
-              若存在以下任一情况，建议优先线下就医，系统暂不开启自主小游戏。
+              若存在任一情况，将优先引导线下就医，暂不开启自主训练。
             </p>
           </div>
         </div>
@@ -257,7 +236,52 @@ export const IntakeForm: React.FC<IntakeFormProps> = ({
         {anyRedFlagYes && (
           <div className="flex items-start gap-2 rounded-xl bg-white border border-[#EACBC6] px-4 py-3 text-xs font-medium text-[#963B35]">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#C85C54]" strokeWidth={1.8} />
-            <span>检测到红旗征象，点击继续后将为您提供广医五院康复科/骨科线下就诊指引。</span>
+            <span>检测到红旗征象，继续后将为您提供广医五院康复科/骨科线下就诊指引。</span>
+          </div>
+        )}
+      </section>
+
+      {/* Collapsible Optional Habits to Keep Screen Clean & Less Text-Heavy */}
+      <section className="paper-card overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowOptionalHabits((v) => !v)}
+          className="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-[#FAF9F4] transition cursor-pointer"
+        >
+          <div>
+            <div className="text-sm font-bold text-[#2B2A27]">补充日常用颈习惯（选填，可跳过）</div>
+            <div className="text-xs text-[#989389]">年龄、屏幕与久坐时长，不参与量表计分</div>
+          </div>
+          {showOptionalHabits ? (
+            <ChevronUp className="h-4.5 w-4.5 text-[#7D786F]" />
+          ) : (
+            <ChevronDown className="h-4.5 w-4.5 text-[#7D786F]" />
+          )}
+        </button>
+
+        {showOptionalHabits && (
+          <div className="border-t border-[#EFEBE1] px-5 py-5 space-y-5">
+            {renderPillGroup('年龄段', AGE_OPTIONS, profile.ageGroup, (ageGroup) =>
+              setProfile({ ...profile, ageGroup })
+            )}
+            {renderPillGroup('性别', GENDER_OPTIONS, profile.gender, (gender) =>
+              setProfile({ ...profile, gender })
+            )}
+            {renderPillGroup('日均屏幕时长', DURATION_OPTIONS, profile.screenTime, (screenTime) =>
+              setProfile({ ...profile, screenTime })
+            )}
+            {renderPillGroup('日均久坐时长', DURATION_OPTIONS, profile.sedentaryTime, (sedentaryTime) =>
+              setProfile({ ...profile, sedentaryTime })
+            )}
+            {renderPillGroup('既往颈痛史', PAIN_HISTORY_OPTIONS, profile.neckPainHistory, (neckPainHistory) =>
+              setProfile({ ...profile, neckPainHistory })
+            )}
+            {renderPillGroup(
+              '是否曾被诊断颈椎疾病',
+              DIAGNOSED_OPTIONS,
+              profile.diagnosedCervical,
+              (diagnosedCervical) => setProfile({ ...profile, diagnosedCervical })
+            )}
           </div>
         )}
       </section>

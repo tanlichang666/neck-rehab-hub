@@ -9,6 +9,23 @@ import {
 
 const CURRENT_ACCOUNT_KEY = 'gy5y_neck_current_account_v2';
 const ACCOUNTS_LIST_KEY = 'gy5y_neck_accounts_registry_v2';
+const ELDER_MODE_KEY = 'gy5y_neck_elder_mode_v1';
+
+export function loadElderMode(): boolean {
+  try {
+    return localStorage.getItem(ELDER_MODE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveElderMode(enabled: boolean): void {
+  try {
+    localStorage.setItem(ELDER_MODE_KEY, enabled ? '1' : '0');
+  } catch {
+    // ignore
+  }
+}
 
 function scopedKey(accountKey: string, suffix: string): string {
   return `gy5y_neck_user_${encodeURIComponent(accountKey)}_${suffix}_v2`;

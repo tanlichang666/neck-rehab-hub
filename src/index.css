@@ -282,3 +282,43 @@ input[type="range"].vas-slider::-moz-range-thumb {
   box-shadow: 0 2px 8px rgba(43, 42, 39, 0.18);
   cursor: pointer;
 }
+
+/* ===== 长辈大字模式（老年友好无障碍放大） ===== */
+html.elder-mode {
+  font-size: 19px;
+}
+
+html.elder-mode body {
+  letter-spacing: 0.025em;
+  color: #1F1E1B;
+}
+
+html.elder-mode .text-\[10px\],
+html.elder-mode .text-\[11px\],
+html.elder-mode .text-\[12px\],
+html.elder-mode .text-xs {
+  font-size: 0.88rem !important;
+  line-height: 1.55 !important;
+}
+
+html.elder-mode .text-\[13px\],
+html.elder-mode .text-\[13\.5px\],
+html.elder-mode .text-\[14px\],
+html.elder-mode .text-sm {
+  font-size: 0.96rem !important;
+  line-height: 1.65 !important;
+}
+
+html.elder-mode .text-\[15px\],
+html.elder-mode .text-\[15\.5px\],
+html.elder-mode .text-\[16px\] {
+  font-size: 1.05rem !important;
+  line-height: 1.65 !important;
+}
+
+html.elder-mode .btn-ink,
+html.elder-mode .btn-apricot,
+html.elder-mode .btn-mineral,
+html.elder-mode .btn-paper {
+  min-height: 52px;
+}

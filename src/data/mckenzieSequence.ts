@@ -36,7 +36,7 @@ export const MCKENZIE_NODES: McKenzieNodeConfig[] = [
       restLabel: '轻微停顿 · 放松肩颈',
       moveSec: 2.2,
       returnSec: 2.2,
-      restSec: 1.4,
+      restSec: 2.4,
     },
   },
   {
@@ -67,7 +67,7 @@ export const MCKENZIE_NODES: McKenzieNodeConfig[] = [
       restLabel: '中立短暂停留',
       moveSec: 2.5,
       returnSec: 2.5,
-      restSec: 1.5,
+      restSec: 2.5,
     },
   },
   {
@@ -98,7 +98,7 @@ export const MCKENZIE_NODES: McKenzieNodeConfig[] = [
       restLabel: '静息片刻',
       moveSec: 2.5,
       returnSec: 2.8,
-      restSec: 1.4,
+      restSec: 2.4,
     },
   },
   {
@@ -131,7 +131,7 @@ export const MCKENZIE_NODES: McKenzieNodeConfig[] = [
       restLabel: '准备换另一侧',
       moveSec: 2.5,
       returnSec: 2.5,
-      restSec: 1.2,
+      restSec: 2.2,
     },
   },
   {
@@ -164,7 +164,7 @@ export const MCKENZIE_NODES: McKenzieNodeConfig[] = [
       restLabel: '轻缓换侧',
       moveSec: 2.5,
       returnSec: 2.5,
-      restSec: 1.2,
+      restSec: 2.2,
     },
   },
 ];

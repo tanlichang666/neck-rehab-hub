@@ -180,6 +180,8 @@ export interface TrainingSessionRecord {
   vasScore: number; // 0-10
   painChange: PainChangeStatus;
   stoppedEarlyForDiscomfort?: boolean;
+  /** 训练后不适部位/体验快捷勾选反馈 */
+  discomfortFeedback?: string[];
   note?: string;
 }
 

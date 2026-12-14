@@ -291,14 +291,14 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
 
     sim.subPhase = 'rest';
     sim.phaseElapsed = 0;
-    sim.phaseTotal = 0.9;
+    sim.phaseTotal = 1.8;
     sim.lastTickMs = performance.now();
     setIsPaused(false);
     setSnap({
       completedReps: sim.completedReps,
       subPhase: 'rest',
       phaseElapsed: 0,
-      phaseTotal: 0.9,
+      phaseTotal: 1.8,
       liveIntensity: 0,
     });
   };
@@ -344,8 +344,8 @@ export const McKenzieNodeRunner: React.FC<McKenzieNodeRunnerProps> = ({
       case 'rest':
         return {
           title: node.phases.restLabel,
-          badge: '短暂缓冲',
-          sub: '放松下颌与肩部，准备下一次',
+          badge: `回正停顿 ${Math.max(1, Math.ceil(snap.phaseTotal - snap.phaseElapsed))} 秒`,
+          sub: '回正静停片刻，放松下颌与肩部，再开始下一轮',
         };
       case 'await_checkin':
         return {

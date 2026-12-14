@@ -115,7 +115,12 @@ export const McKenzieMapView: React.FC<McKenzieMapViewProps> = ({
     setScreen('emergency_stop');
   };
 
-  const handleSubmitVAS = (vasScore: number, painChange: PainChangeStatus, note: string) => {
+  const handleSubmitVAS = (
+    vasScore: number,
+    painChange: PainChangeStatus,
+    note: string,
+    discomfortFeedback: string[]
+  ) => {
     const totalDur = Math.max(5, Math.floor((Date.now() - sessionStartMs) / 1000));
     const rate = Math.round((requiredCompletedCount / requiredNodes.length) * 100);
     const record: TrainingSessionRecord = {
@@ -129,6 +134,7 @@ export const McKenzieMapView: React.FC<McKenzieMapViewProps> = ({
       durationSec: totalDur,
       vasScore,
       painChange,
+      discomfortFeedback,
       note,
     };
     onSessionSaved(record);

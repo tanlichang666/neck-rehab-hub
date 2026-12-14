@@ -5,11 +5,15 @@ import { SplashWelcomeIllustration } from './EditorialIllustrations';
 
 interface AppSplashWelcomeProps {
   existingAccounts: PatientAccount[];
+  elderMode: boolean;
+  onToggleElderMode: () => void;
   onEnterAndTest: (accountKey: string, displayName: string, goStraightToHome: boolean) => void;
 }
 
 export const AppSplashWelcome: React.FC<AppSplashWelcomeProps> = ({
   existingAccounts,
+  elderMode,
+  onToggleElderMode,
   onEnterAndTest,
 }) => {
   const [nameInput, setNameInput] = useState('');
@@ -30,9 +34,23 @@ export const AppSplashWelcome: React.FC<AppSplashWelcomeProps> = ({
     <div className="min-h-[calc(100vh-48px)] flex flex-col justify-between px-7 py-9 sm:px-8 animate-fade-up">
       {/* Editorial Brand Header */}
       <div className="space-y-3 pt-1">
-        <div className="inline-flex items-center gap-2 text-[11px] tracking-[0.14em] text-[#3C6E8A] font-medium">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#D47847]" />
-          <span>广医五院康复宣教协同</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 text-[11px] tracking-[0.14em] text-[#3C6E8A] font-medium">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#D47847]" />
+            <span>广医五院康复宣教协同</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleElderMode}
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer ${
+              elderMode
+                ? 'bg-[#3C6E8A] text-[#FAF9F4]'
+                : 'border border-[#DDD7CA] bg-white text-[#4C4943] hover:bg-[#F2EFE5]'
+            }`}
+          >
+            {elderMode ? '大字模式 ✓' : '长辈大字'}
+          </button>
         </div>
 
         <h1 className="font-brand text-[34px] font-extrabold tracking-tight text-[#2B2A27] leading-none italic">
@@ -84,7 +102,7 @@ export const AppSplashWelcome: React.FC<AppSplashWelcomeProps> = ({
             className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#3C6E8A]"
           />
           <span>
-            已知晓本应用仅提供自我管理分层建议与动作引导，不做临床诊断；记录以去标识化方式保存于本机。
+            已知晓本应用仅作自我管理建议，不做临床诊断；记录仅存于本机。
           </span>
         </label>
 
@@ -95,7 +113,7 @@ export const AppSplashWelcome: React.FC<AppSplashWelcomeProps> = ({
           onClick={() => handleStart(false)}
           className="btn-ink w-full py-4 px-6 text-[16px] font-medium inline-flex items-center justify-center gap-2 cursor-pointer"
         >
-          <span>开始颈椎状态测试</span>
+          <span>开始 1 分钟颈椎安全测试</span>
           <ArrowRight className="h-4.5 w-4.5" strokeWidth={1.8} />
         </button>
 
@@ -105,7 +123,7 @@ export const AppSplashWelcome: React.FC<AppSplashWelcomeProps> = ({
             onClick={() => handleStart(true)}
             className="text-[13px] text-[#989389] hover:text-[#2B2A27] transition cursor-pointer"
           >
-            先进入首页看看
+            先看看首页
           </button>
         </div>
       </div>

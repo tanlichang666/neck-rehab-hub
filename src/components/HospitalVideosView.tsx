@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
+  BookOpen,
   Check,
+  ChevronDown,
   ChevronLeft,
+  ChevronUp,
   Copy,
   Download,
   ExternalLink,
@@ -12,6 +15,7 @@ import {
   Video,
   X,
 } from 'lucide-react';
+import { NECK_SCIENCE_CARDS } from '../data/neckScienceCards';
 import { NDIAssessmentResult } from '../types/clinical';
 import {
   MATERIAL_CATEGORIES,
@@ -50,12 +54,24 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
   onRefresh,
   onBack,
 }) => {
-  const [filter, setFilter] = useState<'all' | 'matched' | MaterialCategory>('all');
+  const [filter, setFilter] = useState<'all' | 'matched' | 'neck_science' | MaterialCategory>('all');
   const [previewItem, setPreviewItem] = useState<MaterialItem | null>(null);
   const [channelModalItem, setChannelModalItem] = useState<MaterialItem | null>(null);
   const [copiedId, setCopiedId] = useState<string>('');
+  const [expandedSciId, setExpandedSciId] = useState<string>(NECK_SCIENCE_CARDS[0].id);
+
+  const scienceCards = useMemo(() => {
+    if (filter === 'wechat_video' || filter === 'wechat_article') return [];
+    if (filter === 'matched' && latestNDI) {
+      return NECK_SCIENCE_CARDS.filter(
+        (c) => c.targetTiers.includes('all') || c.targetTiers.includes(latestNDI.level)
+      );
+    }
+    return NECK_SCIENCE_CARDS;
+  }, [filter, latestNDI]);
 
   const items = useMemo(() => {
+    if (filter === 'neck_science') return [];
     const visible = manifest.items.filter((item) => item.category !== 'ppt');
     return visible.filter((item) => {
       if (filter === 'all') return true;
@@ -136,7 +152,7 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
             <span>广州医科大学附属第五医院</span>
           </div>
           <div className="text-[13.5px] text-[#4C4943] leading-relaxed">
-            康复科视频号科普卡片与公众号推文，随团队后台实时同步。
+            颈椎解剖与循证科普、康复科视频号与公众号推文。
           </div>
         </div>
         <HospitalEduBannerArt />
@@ -148,9 +164,10 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
           [
             { id: 'all', label: '全部' },
             ...(latestNDI ? [{ id: 'matched', label: '推荐给我' }] : []),
+            { id: 'neck_science', label: '颈椎科普' },
             { id: 'wechat_video', label: '视频号' },
             { id: 'wechat_article', label: '公众号' },
-          ] as { id: 'all' | 'matched' | MaterialCategory; label: string }[]
+          ] as { id: 'all' | 'matched' | 'neck_science' | MaterialCategory; label: string }[]
         ).map((tab) => {
           const active = filter === tab.id;
           return (
@@ -172,9 +189,94 @@ export const HospitalVideosView: React.FC<HospitalVideosViewProps> = ({
         })}
       </div>
 
-      {/* Airy Editorial List of Posts & Videos */}
+      {/* Dedicated Evidence-Based Cervical Spine Micro-Cards (Yang Yiqi) */}
+      {scienceCards.length > 0 && (
+        <div className="space-y-3">
+          {filter === 'all' && (
+            <div className="flex items-center justify-between px-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#23495E]">
+                <BookOpen className="h-3.5 w-3.5 text-[#3C6E8A]" />
+                <span>颈椎解剖与循证科普（站内速读）</span>
+              </span>
+              <span className="text-[11px] text-[#989389]">点击展开</span>
+            </div>
+          )}
+
+          {scienceCards.map((card) => {
+            const isOpen = expandedSciId === card.id;
+            return (
+              <article key={card.id} className="paper-card overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setExpandedSciId(isOpen ? '' : card.id)}
+                  className="w-full p-4 sm:p-5 text-left space-y-2 hover:bg-[#FAF9F4]/60 transition cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="rounded-lg border border-[#CEE0EA] bg-[#E8F1F5] px-2 py-0.5 font-semibold text-[#23495E]">
+                      {card.tag}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[#989389]">
+                      <span>{card.readMinutes}</span>
+                      {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                    </span>
+                  </div>
+                  <h2 className="text-[15px] font-bold text-[#2B2A27] leading-snug">
+                    {card.title}
+                  </h2>
+                  <p className="text-xs text-[#6E6A62] leading-relaxed">{card.summary}</p>
+                </button>
+
+                {isOpen && (
+                  <div className="border-t border-[#EFEBE1] bg-[#FAF9F4]/75 px-4 sm:px-5 py-4 space-y-3">
+                    {card.hasLoadVisual && (
+                      <div className="rounded-2xl bg-white border border-[#E6E1D5] p-3.5 space-y-2">
+                        <div className="text-[11px] font-semibold text-[#23495E]">
+                          低头角度与颈椎承重示意图（约值）
+                        </div>
+                        <div className="grid grid-cols-5 gap-1.5 items-end text-center pt-1">
+                          {[
+                            { deg: '0°', kg: '5kg', h: 18, color: '#7FA876' },
+                            { deg: '15°', kg: '12kg', h: 32, color: '#8AB2C6' },
+                            { deg: '30°', kg: '18kg', h: 46, color: '#F4D57A' },
+                            { deg: '45°', kg: '22kg', h: 56, color: '#E29A63' },
+                            { deg: '60°', kg: '27kg', h: 68, color: '#C85C54' },
+                          ].map((b) => (
+                            <div key={b.deg} className="flex flex-col items-center gap-1">
+                              <span className="text-[10px] font-bold text-[#2B2A27] tabular-nums">{b.kg}</span>
+                              <div
+                                className="w-full max-w-[30px] rounded-t-lg"
+                                style={{ height: `${b.h}px`, backgroundColor: b.color }}
+                              />
+                              <span className="text-[10px] text-[#7D786F] tabular-nums">{b.deg}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <ul className="space-y-1.5 text-xs text-[#4C4943] leading-relaxed">
+                      {card.keyPoints.map((pt, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3C6E8A]" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="text-[11px] text-[#989389] pt-1 border-t border-[#EAE5D9]">
+                      {card.evidenceNote}
+                    </div>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Airy Editorial List of Hospital Videos & Posts */}
       <div className="space-y-4">
-        {items.length === 0 ? (
+        {items.length === 0 && scienceCards.length === 0 ? (
           <div className="paper-card p-8 text-center text-sm text-[#989389]">
             当前分类下暂无内容
           </div>
